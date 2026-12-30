@@ -47,6 +47,6 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 
 ## Al crear niveles
 
-1. Comprueba `probar(i)`, varias veces `probar(i, .3)` (trazos torcidos; objetivo: 90 % o más) y que `nada(i)` empiece por `ok`.
+1. Comprueba `probar(i)`, que `nada(i)` empiece por `ok` y `node pruebas/torcidos.mjs <nivel>` (posición desde 1; 100 intentos con trazos torcidos, mínimo 90 %).
 2. Haz una captura a 859x395 (móvil) y a 1280x800 (tablet).
 3. No subas claves, `.jks` ni cuentas de servicio al repositorio.
