@@ -6,6 +6,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {reloj} from './reloj.mjs';
 
 const URL_JUEGO = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href;
 const MOVIL = {width: 640, height: 360}, TABLET = {width: 1280, height: 800}, FPS = 60;
@@ -96,24 +97,6 @@ function medidores() {
   const pixeles = (img, w, h) => { const c = lienzo(w, h); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, w, h); return c.getImageData(0, 0, w, h).data; };
   const foto = async b64 => createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
   window.medidor = {Destellos, patron, luz, pixeles, foto};
-}
-
-// Reloj de mentira: cada fotograma dura lo mismo en cualquier ordenador, también en las animaciones de CSS
-function reloj() {
-  localStorage.setItem('dino-nombre', '');
-  let t = 0, cola = [];
-  const real = requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = f => cola.push(f);
-  performance.now = () => t;
-  window.tic = ms => { t += ms; const c = cola; cola = []; for (const f of c) f(t); return t; };
-  window.avanza = async ms => {
-    for (const a of document.getAnimations()) {
-      if (a.playState === 'running') a.pause();
-      const c = (+a.currentTime || 0) + ms;
-      if (c >= a.effect.getComputedTiming().endTime) a.finish(); else a.currentTime = c;
-    }
-    tic(ms); await new Promise(real);
-  };
 }
 
 // Apunta lo que suena de verdad

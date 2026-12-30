@@ -39,6 +39,15 @@ try {
   await pag.click('#aMundos');
   assert.equal(await pag.evaluate(() => juego.musica().estado), 'suspended', 'Silenciada sigue en silencio');
 
+  // En la partida hay otro botón, y los dos dicen lo mismo
+  await pag.locator('#planetas button').first().click(); await pag.locator('#lista [data-i]').first().click();
+  assert.equal(await pag.getAttribute('#sonido', 'aria-pressed'), 'false');
+  await pag.click('#sonido');
+  await espera(pag, 'running');
+  await pag.click('#sonido');
+  await espera(pag, 'suspended');
+  assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'La portada también lo sabe');
+
   await pag.reload();
   await pag.waitForFunction(() => window.juego);
   assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'Se recuerda');
