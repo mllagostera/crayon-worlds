@@ -23,7 +23,8 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 
 - `npm install && npx playwright install chromium`
 - `npm run preparar`: genera los assets de Android desde `web/index.html`.
-- `npm run probar`: obligatorio tras tocar niveles, física o el nombre (ejecuta antes `preparar`).
+- `npm run probar`: obligatorio tras tocar niveles, física, el nombre, animaciones, colores o sonido (ejecuta antes `preparar`).
+- `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: riesgos para la salud según WCAG 2.2, BT.1702 y EBU R 128. Si salta, corrige el juego; no subas el umbral. Si cambias un medidor, comprueba que sigue detectando los controles.
 - `cd android && ./gradlew assembleDebug`
 
 ## Cómo funciona `web/index.html`
@@ -34,9 +35,13 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
 - Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Dentro de un universo abierto, todos los niveles lo están; la clase `aqui` marca el siguiente.
 - `viaja(i)` carga el nivel `i` con la transición del cohete (1 s como mucho, sin contar la carga); con movimiento reducido llama a `carga(i)` sin más. Úsala al entrar en un nivel, no al reintentarlo.
-- Universos: `uniDe(m)`, `abierto()` y `cruzaUniverso(u)` (remolino de ceras). La puerta es `#puerta`, en los mundos. El APK de prueba (depurable) carga `index.html#prueba`, que la abre siempre.
+- Universos: `uniDe(m)`, `abierto()` y `cruzaUniverso(u)` (remolino de ceras; gira poco, sin saltos, y tapa la pantalla menos de 1 s para no marear). La puerta es `#puerta`, en los mundos. El APK de prueba (depurable) carga `index.html#prueba`, que la abre siempre.
 - `celebra()` muestra `#fiesta` al ganar el último nivel que faltaba en un mundo (o en el universo), en cualquier orden. Sale una vez: cuando el mundo pasa a estar completo.
-- Música: `web/musica.ogg` (CC0; el bucle va de `loopStart` a `loopEnd`). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada (`dino-musica`) y Android la para con `window.pausa(true)`.
+- Música: `web/musica.ogg` (CC0; el bucle va de `loopStart` a `loopEnd`). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada o en la partida (botones `.sonido`, `dino-musica`) y Android la para con `window.pausa(true)`.
+- Pista: si hay dibujos en medio (`estorba`) y el dino no avanza (`atasco`), el robot dice «Erase first!» y marca Deshacer hasta que el camino queda libre. También si, con todas las líneas de puntos hechas, el dino cae dos veces o pasa 25 s sin llegar. Si borrar lo que estorba no basta, la siguiente vez pide borrar todo. Solo a quien ha pedido ayuda.
+- Con los puntos a la vista, en los niveles `rueda` el dino espera en la salida hasta que haya un trazo por cada línea de puntos (`aguarda`, `faltan`): si rueda mientras se dibuja, corta el trazo. En los demás solo vuelve a la salida al borrar.
+- `reinicia()` guarda la partida entera en `guardado`; Deshacer la recupera mientras no haya un trazo nuevo. Si un nivel nuevo añade estado propio (como `finos` o `gomas`), guárdalo ahí también.
+- Hay niños que leen al pie de la letra: una palabra, un solo significado. «Dots» son los puntos de la pista; los tornillos son «bolts». El texto del oro (`oro()`) nombra líneas y rocas.
 - `encera()` aplica la textura de cera a fondos y sprites.
 - `window.juego` es la API de pruebas: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` es la posición, no el `id`.
 
