@@ -10,6 +10,7 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 | `herramientas/preparar.mjs` | Genera la versión offline para Android |
 | `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
 | `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
+| `docs/PRIVACY.md` | Política de privacidad |
 | `android/` | App Android (un WebView sin permiso de internet) |
 
 ## Desarrollo
@@ -44,6 +45,8 @@ El identificador es `com.vansid.crayonworlds`, con el mismo prefijo que Throwing
 ## Privacidad
 
 La primera vez, el juego pide un nombre (opcional). Se guarda en el dispositivo junto a las estrellas y el juego no lo envía a ningún servidor. La copia de seguridad de Android, si está activada, puede incluirlo en la cuenta de Google del usuario.
+
+Política completa, en inglés, para la ficha de Google Play: [`docs/PRIVACY.md`](docs/PRIVACY.md). Si cambia lo que guarda el juego, actualízala junto con su fecha.
 
 ## Licencias de terceros
 
