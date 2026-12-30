@@ -8,7 +8,7 @@ const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.
 const fallos = [];
 try {
   for (const viewport of [{width: 859, height: 395}, {width: 1280, height: 800}]) {
-    const pag = await (await nav.newContext({viewport, offline: true})).newPage();
+    const pag = await (await nav.newContext({viewport, offline: true, reducedMotion: 'reduce'})).newPage();
     pag.on('pageerror', e => fallos.push(e.message));
     await pag.addInitScript(() => localStorage.setItem('dino-nombre', ''));
     await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
@@ -65,6 +65,18 @@ try {
     await pag.click('#sigue');
     assert.equal(await donde(), 'mundos');
   }
+  // Transición del cohete: tapa la carga, la física espera y un segundo toque no hace nada
+  const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'no-preference'})).newPage();
+  pag.on('pageerror', e => fallos.push(e.message));
+  await pag.addInitScript(() => localStorage.setItem('dino-nombre', ''));
+  await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
+  await pag.waitForFunction(() => window.juego);
+  await pag.evaluate(() => { const b = document.getElementById('jugar'); b.click(); b.click(); });
+  assert(await pag.isVisible('#viaje'), 'Sale el cohete');
+  assert.equal(await pag.evaluate(() => atras()), 1, 'Atrás espera a que termine');
+  await pag.waitForSelector('#viaje', {state: 'hidden', timeout: 5000});
+  assert(await pag.isHidden('#portada'));
+  assert.equal(await pag.textContent('#titulo'), '1');
   assert.deepEqual(fallos, []);
   console.log('Pantallas correctas');
 } finally {

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 const url = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href;
 const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
 const abre = async () => {
-  const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true})).newPage();
+  const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'reduce'})).newPage();
   pag.on('pageerror', e => { throw e; });
   await pag.goto(url);
   await pag.waitForFunction(() => window.juego);

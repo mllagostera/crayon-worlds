@@ -32,6 +32,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - Personajes en `s`: `['ninja'|'rana',x,y,vx,vy]` lanzan; `['elefante',x,y,largo,fuerza]` sopla; `['tigre',x,y]` devuelve al inicio.
 - `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
 - Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Todos los niveles están abiertos; la clase `aqui` marca el siguiente.
+- `viaja(i)` carga el nivel `i` con la transición del cohete (1 s como mucho, sin contar la carga); con movimiento reducido llama a `carga(i)` sin más. Úsala al entrar en un nivel, no al reintentarlo.
 - `encera()` aplica la textura de cera a fondos y sprites.
 - `window.juego` es la API de pruebas: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` es la posición, no el `id`.
 
