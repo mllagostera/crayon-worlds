@@ -43,6 +43,17 @@ try {
   await otra.waitForFunction(() => window.juego);
   await otra.click('#jugar');
   assert(await otra.isHidden('#hola'), 'Dejarlo vacío también cuenta como contestado');
+
+  // El teclado no debe taparlo: en móvil cabe en 100 px (también si la ventana encoge), y en tablet, en el tercio superior
+  for (const [width, height, max] of [[640, 360, 100], [859, 395, 100], [859, 140, 100], [1280, 800, 266]]) {
+    await otra.setViewportSize({width, height});
+    if (await otra.isHidden('#hola')) await otra.evaluate(() => document.getElementById('quien').click());
+    for (const id of ['#hola h2', '#nombre', '#listo']) {
+      const c = await otra.locator(id).boundingBox();
+      assert(c.y >= 0 && c.y + c.height <= max && c.x >= 0 && c.x + c.width <= width, `${id} a la vista con el teclado en ${width}x${height}`);
+    }
+    assert((await otra.locator('#nombre').boundingBox()).width > 150, 'Queda sitio para escribir');
+  }
   console.log('Nombre correcto');
 } finally {
   await nav.close();

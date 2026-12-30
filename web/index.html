@@ -55,6 +55,13 @@ header svg{width:32px;height:32px;flex:none}
 #nombre{flex:1;font:inherit;font-size:26px;font-weight:800;text-align:center;text-transform:uppercase;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:17px 22px 18px 21px;padding:6px 10px;-webkit-user-select:text;user-select:text}
 #nombre:focus{outline:4px solid #8fe3dc}
 #listo{background:var(--hot);color:#2b0f22;font-weight:800;font-size:22px;padding-inline:24px}
+/* En un móvil apaisado el teclado tapa más de media pantalla: todo en una fila, arriba */
+@media(max-height:520px) and (min-width:561px){
+#hola{padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+#hola form{display:flex;align-items:center;gap:14px;width:min(820px,100%);padding:8px 14px}
+#hola h2{margin:0;font-size:clamp(20px,3.2vw,28px);white-space:nowrap}
+#hola div{flex:1}
+}
 #ft{overflow-wrap:anywhere}
 #privacidad{background:var(--paper);display:block;place-items:stretch;padding:0}
 #privacidad .t{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,5vw);background:var(--paper);border-bottom:4px solid var(--ink)}
