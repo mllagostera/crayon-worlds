@@ -12,7 +12,7 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 | `pruebas/privacidad.mjs` | Comprueba que la política de privacidad se lee dentro del juego |
 | `pruebas/pantallas.mjs` | Recorre portada, mundos, niveles, transición, celebraciones y el botón Atrás |
 | `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
-| `pruebas/ayudas.mjs` | Comprueba que el robot avisa si un dibujo estorba, que reiniciar se puede deshacer y que los textos no confunden |
+| `pruebas/ayudas.mjs` | Comprueba que el dino espera mientras se dibuja sobre los puntos, que el robot avisa si un dibujo estorba, que reiniciar se puede deshacer y que los textos no confunden |
 | `pruebas/salud.mjs` | Mide riesgos para la salud: destellos y rayas (epilepsia), mareo, volumen, vista y manos. No sustituye a un médico |
 | `docs/PLAY_STORE.md` | Textos y respuestas para la ficha de Google Play |
 | `docs/ficha/` | Imágenes de la ficha, generadas con `herramientas/ficha.mjs` |

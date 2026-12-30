@@ -223,7 +223,7 @@ function cruza(p){const n=p.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if
 function triang(p){p=area(p)<0?[...p].reverse():[...p];const o=[];let v=0;while(p.length>3&&v++<900){let ok=false;for(let i=0;i<p.length;i++){const a=p.at(i-1),b=p[i],c=p[(i+1)%p.length];if(orient(a,b,c)<=1e-6)continue;if(p.some(q=>q!==a&&q!==b&&q!==c&&dentro(q,[a,b,c])))continue;o.push([a,b,c]);p.splice(i,1);ok=true;break}if(!ok)return null}o.push(p);return o}
 
 function carga(i){
-  nv=i;L=NIV[i];W=new P.World({gravity:V(0,L.g||10)});objs=[];trazo=null;pista=0;estado='juega';polvo=[];trazos=0;quieto=0;act={};fallos=0;guardado=null;aviso=0;$('deshacer').classList.remove('mira');
+  nv=i;L=NIV[i];W=new P.World({gravity:V(0,L.g||10)});objs=[];trazo=null;pista=0;estado='juega';polvo=[];trazos=0;quieto=0;act={};fallos=0;guardado=null;aviso=veces=0;espera=false;$('deshacer').classList.remove('mira');
   const s=W.createBody();L.suelo.forEach(p=>s.createFixture(P.Chain(p.map(q=>V(...q)),true),{friction:.8}));
   bolts=(L.bolt||[]).map(b=>({b:s,l:V(...b),fijo:1}));L.cuerpo=s;
   nace();$('titulo').textContent=i+1;$('voz').textContent=L.di;ver();document.body.style.background=MUNDOS[L.m].c;fondo();
@@ -276,38 +276,48 @@ function crea(p,col){ // convierte un trazo en objeto físico
   if(!cer){ // El dino (categoría 2) rueda sobre una curva continua; el resto del mundo choca con los segmentos
     const u=simple(p,.012).map(z=>[...z]);if(apoyos){for(const z of[u[0],u.at(-1)])if(L.suelo.some(k=>dentro([z[0],z[1]+GF+.12],k)))z[1]+=GF}
     const v=u.filter((z,k)=>!k||dist(z,u[k-1])>.03);if(v.length>1)body.createFixture(P.Chain(v.map(loc),false),{density:0,friction:1.500,restitution:.02,filterMaskBits:2})}
-  const o={body,col,p:p.map(z=>[z[0]-c[0],z[1]-c[1]]),cer,w,h,t0:reloj,f:fallos};objs.push(o);trazos++;
+  const o={body,col,p:p.map(z=>[z[0]-c[0],z[1]-c[1]]),cer,w,h,t0:reloj,f:fallos};objs.push(o);trazos++;cambio=[reloj,fallos];
   const mv=[0,0,0];for(const b of bolts)if(b.fijo){let m=.3,v;for(const z of p){const d=dist(z,[b.l.x,b.l.y]);if(d<m){m=d;v=z}}if(v){mv[0]+=b.l.x-v[0];mv[1]+=b.l.y-v[1];mv[2]++}} // encaja el trazo en los tornillos
   if(mv[2]&&!cer){const k=[mv[0]/mv[2],mv[1]/mv[2]];body.setPosition(V(c[0]+k[0],c[1]+k[1]));p=p.map(z=>[z[0]+k[0],z[1]+k[1]]);c[0]+=k[0];c[1]+=k[1]}
   for(const b of bolts){const z=posB(b),k=[z.x,z.y];if(b.b===body)continue;let d=9;for(let i=1;i<p.length;i++)d=Math.min(d,pSeg(k,p[i-1],p[i]));if(d<.3||cer&&dentro(k,p))W.createJoint(P.RevoluteJoint({collideConnected:false},b.b,body,z))}
   o.circulo=circulo;o.x0=c[0];o.y0=c[1];o.fijo=!!body.getJointList();sprite(o);return true}
 const toca=(b,p)=>{for(let f=b.getFixtureList();f;f=f.getNext())if(f.testPoint(V(...p)))return true;return false};
-function borra(){const o=objs.pop();if(!o)return recupera();trazos--;if(o.bolt){bolts=bolts.filter(b=>b!==o.bolt)}else{bolts=bolts.filter(b=>b.b!==o.body);objs=objs.filter(x=>!x.bolt||bolts.includes(x.bolt));W.destroyBody(o.body);tito.setAwake(true);objs.forEach(x=>x.body?.setAwake(true))}revisa()}
+function borra(){const o=objs.pop();if(!o)return recupera();trazos--;cambio=[reloj,fallos];if(o.bolt){bolts=bolts.filter(b=>b!==o.bolt)}else{bolts=bolts.filter(b=>b.b!==o.body);objs=objs.filter(x=>!x.bolt||bolts.includes(x.bolt));W.destroyBody(o.body);tito.setAwake(true);objs.forEach(x=>x.body?.setAwake(true))}revisa();aguarda(true)}
 // Reiniciar guarda la partida entera hasta el siguiente trazo: si fue sin querer, Deshacer la devuelve tal como estaba
 let guardado=null;
-function reinicia(){const g=estado==='juega'&&objs.length?{W,tito,objs,bolts,trazos,fallos,pista,act}:guardado;carga(nv);guardado=g}
-function recupera(){if(!guardado)return;({W,tito,objs,bolts,trazos,fallos,pista,act}=guardado);guardado=null;quieto=0;objs.forEach(o=>o.body&&sprite(o));$('voz').textContent=dice()}
+function reinicia(){const g=estado==='juega'&&objs.length?{W,tito,objs,bolts,trazos,fallos,pista,act,espera}:guardado;carga(nv);guardado=g}
+function recupera(){if(!guardado)return;({W,tito,objs,bolts,trazos,fallos,pista,act,espera}=guardado);guardado=null;quieto=0;cambio=[reloj,fallos];objs.forEach(o=>o.body&&sprite(o));$('voz').textContent=dice()}
 // Quien ha pedido ayuda y tiene dibujos en medio no puede ganar aunque siga bien la pista: el robot le dice que borre primero.
 // aviso: 0 no hace falta, 1 se está viendo, 2 el niño ha pedido la pista de todos modos (vuelve a 0 con el siguiente trazo)
-let aviso=0,todo=false; // todo: hay trazos de más sobre la solución y no se sabe cuál falla, así que hay que borrarlos todos
+let aviso=0,todo=false,veces=0; // todo: hay que borrarlos todos, porque no se sabe cuál falla o porque ya se avisó y borrar solo lo que estorbaba no bastó
 const esRoca=s=>s.length>9,dice=()=>aviso===1?'Erase first!':!pista?L.di:pista<2?L.pi:'Draw on the dots!';
-function avisa(v){aviso=v;$('deshacer').classList.toggle('mira',v===1);$('voz').textContent=dice()}
+function avisa(v){aviso=v;if(v===1)veces++;else if(!objs.some(enMedio))veces=0;$('deshacer').classList.toggle('mira',v===1);$('voz').textContent=dice()}
 const puntos=o=>o.p.map(z=>{const q=o.body.getWorldPoint(V(...z));return[q.x,q.y]});
+const cubre=(p,s)=>s.every(q=>p.some(z=>dist(z,q)<.9)); // la línea p pasa por toda la línea de puntos s
 // Está en el camino lo que queda entre la salida y el cohete y no se ha caído por un hueco
 function enMedio(o){if(!o.body)return false;const x=[L.tito,L.meta,...L.sol.flat()].map(z=>z[0]),a=Math.min(...x)-.8,b=Math.max(...x)+.8;return puntos(o).some(z=>z[1]<9.5&&z[0]>a&&z[0]<b)}
 // Estorba lo que está en el camino y no coincide con la solución: una línea que no sigue los puntos de punta a punta o algo cerrado que no está donde va la roca
 function estorba(o){if(!enMedio(o))return false;const p=puntos(o),c=o.body.getPosition();
-  return!L.sol.some(s=>esRoca(s)?o.cer&&s.every(q=>dist(q,[c.x,c.y])<1.300):!o.cer&&s.every(q=>p.some(z=>dist(z,q)<.9))&&p.every(z=>s.some((q,i)=>i&&pSeg(z,s[i-1],q)<.9)))}
-const sobran=()=>objs.filter(enMedio).length>L.sol.length;
-// Solo cuenta si ha tenido tiempo de funcionar: lleva 4 s ahí y el dino está parado o ha vuelto a caer, o lleva 10 s
-function atasco(){const v=tito.getLinearVelocity(),para=Math.hypot(v.x,v.y)<.12,o=objs.filter(o=>reloj-o.t0>4&&(para||fallos>o.f||reloj-o.t0>10));todo=!!o.length&&!o.some(estorba)&&sobran();return todo||o.some(estorba)}
+  return!L.sol.some(s=>esRoca(s)?o.cer&&s.every(q=>dist(q,[c.x,c.y])<1.300):!o.cer&&cubre(p,s)&&p.every(z=>s.some((q,i)=>i&&pSeg(z,s[i-1],q)<.9)))}
+// Solo cuenta si ha tenido tiempo de funcionar: lleva 4 s ahí y el dino está parado o ha vuelto a caer, o lleva 10 s.
+// Sin nada que estorbe, también hay atasco si sobran trazos o si, con todas las líneas de puntos hechas, el dino cae dos veces o pasa 25 s sin llegar
+let cambio=[0,0]; // hora y caídas al dibujar, al borrar o al soltar al dino
+function atasco(){const v=tito.getLinearVelocity(),para=Math.hypot(v.x,v.y)<.12,hay=objs.filter(enMedio),o=hay.filter(o=>reloj-o.t0>4&&(fallos>o.f||!espera&&(para||reloj-o.t0>10))),mal=o.some(estorba);
+  todo=!!o.length&&(mal?veces>0:hay.length>L.sol.length||pista>L.sol.length&&!faltan()&&(fallos-cambio[1]>1||reloj-cambio[0]>25));return todo||mal}
 function revisa(){if(aviso&&!objs.some(todo?enMedio:estorba))avisa(0);else if(pista&&!aviso&&atasco())avisa(1)}
+// Con los puntos a la vista, el dino espera en la salida hasta que haya un trazo por cada línea de puntos: si rueda mientras se dibuja, corta el trazo.
+// Vale cualquier trazo que quede en el camino, aunque esté torcido, o uno largo que pase por varias. No cuentan los que ya estorbaban al salir los puntos (viejo).
+let espera=false;
+const faltan=()=>objs.filter(o=>!o.viejo&&enMedio(o)).length<pista-1&&!L.sol.slice(0,pista-1).every(s=>objs.some(o=>o.body&&cubre(puntos(o),s)));
+// Donde no rueda solo no hace falta esperar, pero al borrar vuelve a la salida: a medio camino también la cortaría.
+function aguarda(borrado){if(espera||pista<2||!L.rueda&&!borrado||!faltan())return;const t=tito.getPosition();if(Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.3)nube(t.x,t.y);nace();quieto=0;if(L.rueda){tito.setActive(false);espera=true}}
 function paso(){reloj+=1/60;let rodando=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching())rodando=true;const p0=tito.getPosition().clone(),v0=tito.getLinearVelocity().clone();W.step(1/60,8,4);if(rodando)impulso(p0,v0);const t=tito.getPosition();if(estado!=='juega')return;
   const [mx,my]=L.meta;if(Math.abs(t.x-mx)<.7&&t.y>my-1.9&&t.y<my+.1){estado='gana';tWin=0;W.destroyBody(tito);tito={getPosition:()=>V(mx,my-1),getAngle:()=>0};
     const e=trazos<=L.sol.length,nuevo=!est(nv);hechos[L.id]=Math.max(est(nv),e?2:1);guarda();if(nuevo&&!faltaEn(L.m))porCelebrar=L.m;$('voz').textContent='3, 2, 1!';return}
   const lava=(L.lava||[]).some(([a,b,y])=>t.x>a&&t.x<b&&t.y+R*.6>y);
   const v=tito.getLinearVelocity();quieto=Math.hypot(v.x,v.y)<.12&&Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.8?quieto+1/60:0;
-  if(seres(t)||lava||t.y>11||t.x<-2.500||t.x>18.500||quieto>2)vuelve(t);
+  if(espera){if(!faltan()){espera=false;tito.setActive(true);cambio=[reloj,fallos]}}
+  else if(seres(t)||lava||t.y>11||t.x<-2.500||t.x>18.500||quieto>2)vuelve(t);
   if(pista&&(reloj*2|0)!==((reloj-1/60)*2|0))revisa();
   objs.filter(o=>o.body&&o.body.getPosition().y>30).forEach(o=>o.body.setActive(false))}
 let quieto=0,apoyos=0;
@@ -324,7 +334,7 @@ function impulso(p0,v0){const s0=Math.hypot(v0.x,v0.y);if(s0<1)return;const v=ti
   if(s1<meta*.985&&Math.abs(v.x)>.3){const k=meta/s1;tito.setLinearVelocity(V(v.x*k,v.y*k));tito.setAngularVelocity(v.x*k/R)}}
 function vuelve(t){ // El dino vuelve a la salida y se retiran las rocas que ya han rodado
   nube(t.x,Math.min(t.y,9.5));fallos++;quieto=0;
-  objs=objs.filter(o=>{if(!o.cer||o.fijo||!o.body)return true;const p=o.body.getPosition();if(Math.hypot(p.x-o.x0,p.y-o.y0)<1.200)return true;nube(p.x,p.y);bolts=bolts.filter(b=>b.b!==o.body);W.destroyBody(o.body);return false});objs=objs.filter(o=>!o.bolt||bolts.includes(o.bolt));trazos=objs.length;nace()}
+  objs=objs.filter(o=>{if(!o.cer||o.fijo||!o.body)return true;const p=o.body.getPosition();if(Math.hypot(p.x-o.x0,p.y-o.y0)<1.200)return true;nube(p.x,p.y);bolts=bolts.filter(b=>b.b!==o.body);W.destroyBody(o.body);return false});objs=objs.filter(o=>!o.bolt||bolts.includes(o.bolt));trazos=objs.length;nace();aguarda()}
 function nube(x,y){for(let i=0;i<12;i++)polvo.push({x,y,a:Math.random()*TAU,v:1+Math.random()*2,t:0})}
 
 /* ---------- DIBUJO ---------- */
@@ -443,7 +453,7 @@ addEventListener('keydown',e=>{if(tapado()||viajando||!$('fin').hidden)return;if
 $('ceras').innerHTML=CERAS.map((c,i)=>`<button aria-pressed="${!i}" aria-label="${['Red','Yellow','Green','Blue','Pink'][i]} crayon"><svg viewBox="0 0 70 40" stroke="#3a1d3f" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="M46 7 62 15q4 5 0 10L46 33z" fill="${c}"/><path d="M-4 5h47q4 0 4 4v22q0 4-4 4H-4z" fill="${c}"/><path d="M36 6v28M29 6v28" fill="none"/><path d="M4 13h16" stroke="#fff" opacity=".7" fill="none"/></svg></button>`).join('');
 [...$('ceras').children].forEach((b,i,t)=>b.onclick=()=>{color=CERAS[i];t.forEach(q=>q.setAttribute('aria-pressed',q===b))});
 $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=reinicia;$('rep').onclick=()=>carga(nv);
-$('robot').onclick=()=>{if(estado!=='juega')return;if(!aviso&&atasco()){pista=pista||1;return avisa(1)}pista=Math.min(pista+1,L.sol.length+1);avisa(aviso?2:0)};
+$('robot').onclick=()=>{if(estado!=='juega')return;if(!aviso&&atasco()){pista=pista||1;return avisa(1)}if(pista===1)objs.forEach(o=>o.viejo=estorba(o));pista=Math.min(pista+1,L.sol.length+1);avisa(aviso?2:0);aguarda()};
 $('sigue').onclick=()=>nv+1<NIV.length?viaja(nv+1):verMundos();
 /* ---------- PANTALLAS ----------
    portada > mundos > niveles de un mundo > juego. Al ganar el último nivel que faltaba en un mundo sale la fiesta. La partida a medias se conserva hasta cargar otro nivel. */
@@ -529,7 +539,7 @@ const oro=()=>{const r=L.sol.filter(esRoca).length,n=L.sol.length-r;return[n&&`$
 function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':oro();$('sigue').textContent=nv+1<NIV.length?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
 function bucle(t){const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(tapado()){requestAnimationFrame(bucle);return}if(trazo&&ini&&!ini.tito&&ini.m<.3&&dedo!==null&&t-ini.t0>380&&libre(ini.p=arriba(ini.p)))trazo.roca=Math.min(1.050,.3+(t-ini.t0-380)/1400);if(estado!=='fin'&&!viajando){if(estado==='gana'){reloj+=dt;tWin+=dt;if(tWin>2.300)final()}else{acum+=dt;while(acum>=1/60&&estado==='juega'){acum-=1/60;paso()}}}pinta(dt);requestAnimationFrame(bucle)}
 /* Prueba automática: juego.probar(i) resuelve el nivel i con su propia pista */
-window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,nivel:i=>NIV[i],probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
+window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,vacias:()=>L.sol.filter(s=>!objs.some(o=>o.body&&(esRoca(s)?o.cer:cubre(puntos(o),s)))),dino:()=>{const t=tito.getPosition();return[t.x,t.y]},nivel:i=>NIV[i],probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
   for(const s of sol){trazo={p:[],l:0};const dx=(Math.random()-.5)*ruido,dy=-Math.random()*ruido;for(let k=1;k<s.length;k++)for(let j=k>1?1:0;j<=12;j++)anade([s[k-1][0]+(s[k][0]-s[k-1][0])*j/12+dx,s[k-1][1]+(s[k][1]-s[k-1][1])*j/12+dy]);const t=trazo;trazo=null;crea(t.p,color);corre(L.rueda?.5:1.200)}
   let q=0;for(;q<100&&estado==='juega';q++)corre(.3);window.juego.ultimo=objs.at(-1);return{nivel:i+1,gana:estado==='gana',seg:+(q*.3).toFixed(1),caidas:fallos,x:+tito.getPosition().x.toFixed(1)}},carga,nada(i){carga(i);for(let k=0;k<1500&&estado==='juega';k++)paso();return estado==='gana'?'SE GANA SOLO':'ok '+fallos},forma(p){carga(0);crea(p,color);const o=objs[0];return!o?'nada':o.circulo?'redondo':o.cer?'relleno':'linea'}};
 function arranca(d){mide();if(NIV[d?.nv])carga(d.nv);else verPortada();setTimeout(estela,400);addEventListener('resize',mide);document.fonts?.ready.then(mide);requestAnimationFrame(bucle)}

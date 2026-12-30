@@ -36,7 +36,8 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - `viaja(i)` carga el nivel `i` con la transición del cohete (1 s como mucho, sin contar la carga); con movimiento reducido llama a `carga(i)` sin más. Úsala al entrar en un nivel, no al reintentarlo.
 - `celebra()` muestra `#fiesta` al ganar el último nivel que faltaba en un mundo (o en el juego), en cualquier orden. Sale una vez: cuando el mundo pasa a estar completo.
 - Música: `web/musica.ogg` (CC0; el bucle va de `loopStart` a `loopEnd`). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada o en la partida (botones `.sonido`, `dino-musica`) y Android la para con `window.pausa(true)`.
-- Pista: si hay dibujos en medio (`estorba`, `sobran`) y el dino no avanza (`atasco`), el robot dice «Erase first!» y marca Deshacer hasta que el camino queda libre. Solo a quien ha pedido ayuda.
+- Pista: si hay dibujos en medio (`estorba`) y el dino no avanza (`atasco`), el robot dice «Erase first!» y marca Deshacer hasta que el camino queda libre. También si, con todas las líneas de puntos hechas, el dino cae dos veces o pasa 25 s sin llegar. Si borrar lo que estorba no basta, la siguiente vez pide borrar todo. Solo a quien ha pedido ayuda.
+- Con los puntos a la vista, en los niveles `rueda` el dino espera en la salida hasta que haya un trazo por cada línea de puntos (`aguarda`, `faltan`): si rueda mientras se dibuja, corta el trazo. En los demás solo vuelve a la salida al borrar.
 - `reinicia()` guarda la partida entera en `guardado`; Deshacer la recupera mientras no haya un trazo nuevo.
 - Hay niños que leen al pie de la letra: una palabra, un solo significado. «Dots» son los puntos de la pista; los tornillos son «bolts». El texto del oro (`oro()`) nombra líneas y rocas.
 - `encera()` aplica la textura de cera a fondos y sprites.
