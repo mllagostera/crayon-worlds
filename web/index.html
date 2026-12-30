@@ -64,11 +64,18 @@ header svg{width:32px;height:32px;flex:none}
 #nombre:focus{outline:4px solid #8fe3dc}
 #listo{background:var(--hot);color:#2b0f22;font-weight:800;font-size:22px;padding-inline:24px}
 #ft{overflow-wrap:anywhere}
+#lista .t:last-child{justify-content:center}
+#privacidad{background:var(--paper);display:block;place-items:stretch;padding:0}
+#privacidad .t{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,5vw);background:var(--paper);border-bottom:4px solid var(--ink)}
+#privacidad h2{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800}
+#politica{text-transform:none;max-width:760px;margin:0 auto;padding:16px max(16px,5vw) 32px;overflow-wrap:anywhere}
+#politica h3{margin:22px 0 6px;font-size:22px;font-weight:800}
 #lista>div:not(.t){display:flex;flex-direction:column}#lista .g{flex:1;grid-auto-rows:1fr}
 @media(max-width:560px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="fin" class="capa" hidden><div role="dialog" aria-labelledby="ft"><svg id="est" width="96" height="92" viewBox="0 0 48 46" stroke="#3a1d3f" stroke-width="2.6" stroke-linejoin="round"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg><h2 id="ft">You win!</h2><p id="fp"></p><div class="f"><button id="rep">Again</button><button id="sigue">Next</button></div></div></div>
 <div id="lista" class="capa" hidden></div>
+<div id="privacidad" class="capa" role="dialog" aria-label="Privacy" hidden><div class="t"><h2>Privacy</h2><button id="cierraP">Back</button></div><div id="politica">See docs/PRIVACY.md</div></div>
 <div id="hola" class="capa" hidden><form autocomplete="off"><h2><label for="nombre">What's your name?</label></h2><div><input id="nombre" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="listo">Play</button></div></form></div>
 
 <script src="https://cdn.jsdelivr.net/npm/planck@1.0.0/dist/planck.min.js"></script>
@@ -371,9 +378,9 @@ $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=$('rep').o
 $('robot').onclick=()=>{if(estado!=='juega')return;pista=Math.min(pista+1,L.sol.length+1);$('voz').textContent=pista<2?L.pi:pista-1<L.sol.length?'Draw on the dots!':'Draw on the dots!'};
 $('sigue').onclick=()=>nv+1<NIV.length?carga(nv+1):menu();
 function menu(){const e=i=>`<svg width="30" height="29" viewBox="0 0 48 46" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" fill="${est(i)===2?'#ffd23f':est(i)?'#fff':'none'}" opacity="${est(i)?1:.3}"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg>`;
-  $('lista').innerHTML=`<div class="t"><h2>Crayon Worlds</h2><button id="quien" aria-label="Change your name"></button><button id="cierra">Back</button></div>`+MUNDOS.map((m,k)=>`<div style="background:${m.c}"><h3>${m.n}</h3><div class="g">${NIV.map((n,i)=>n.m===k?`<button data-i="${i}"><b>${i+1}</b>${n.n}${e(i)}</button>`:'').join('')}</div></div>`).join('');
-  $('fin').hidden=true;$('lista').hidden=false;$('quien').textContent=nombre||'Name';$('quien').onclick=pide;$('cierra').onclick=()=>estado==='juega'?$('lista').hidden=true:carga(nv);$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>carga(+b.dataset.i))}
-$('mapa').onclick=menu;
+  $('lista').innerHTML=`<div class="t"><h2>Crayon Worlds</h2><button id="quien" aria-label="Change your name"></button><button id="cierra">Back</button></div>`+MUNDOS.map((m,k)=>`<div style="background:${m.c}"><h3>${m.n}</h3><div class="g">${NIV.map((n,i)=>n.m===k?`<button data-i="${i}"><b>${i+1}</b>${n.n}${e(i)}</button>`:'').join('')}</div></div>`).join('')+'<div class="t"><button id="priv">Privacy</button></div>';
+  $('fin').hidden=true;$('lista').hidden=false;$('quien').textContent=nombre||'Name';$('quien').onclick=pide;$('priv').onclick=()=>{$('privacidad').hidden=false;$('privacidad').scrollTop=0;$('cierraP').focus()};$('cierra').onclick=()=>estado==='juega'?$('lista').hidden=true:carga(nv);$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>carga(+b.dataset.i))}
+$('mapa').onclick=menu;$('cierraP').onclick=()=>{$('privacidad').hidden=true;$('priv').focus()};
 function pide(){$('nombre').value=nombre||'';$('hola').hidden=false;$('nombre').focus()}
 $('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.trim().replace(/\s+/g,' ');try{localStorage.setItem('dino-nombre',nombre)}catch(_){}$('nombre').blur();$('hola').hidden=true;if($('quien'))$('quien').textContent=nombre||'Name'};
 function final(){estado='fin';$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':L.sol.length?`${L.sol.length} ${L.sol.length>1?'lines':'line'} for gold!`:'No lines for gold!';$('sigue').textContent=nv+1<NIV.length?'Next':'Levels';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}

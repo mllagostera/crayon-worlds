@@ -8,6 +8,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - 100 % offline: sin permiso de internet, sin anuncios, sin analítica, sin recursos externos en Android.
 - Se resuelve dibujando. No se puede empujar al dino con el dedo: se probó y se descartó.
 - El nombre del jugador se pide la primera vez (`#hola`), es opcional y solo se guarda en `localStorage` (`dino-nombre`). Se cambia desde el menú. Muéstralo siempre con `textContent`.
+- Google exige que la política de privacidad se lea dentro del juego: botón «Privacy» al final del menú. El texto se edita solo en `docs/PRIVACY.md`; es el único que no va en mayúsculas.
 - Estética de cera infantil con trazos gruesos. Nada debe tapar la zona de juego.
 - Personajes y gráficos propios: no copiar nombre, niveles ni arte de Crayon Physics Deluxe.
 

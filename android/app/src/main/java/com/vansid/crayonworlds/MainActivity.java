@@ -43,9 +43,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Primero abre el menú de niveles; desde el menú, sale. Si se está cambiando el nombre, solo cierra ese cuadro.
+    // Primero abre el menú de niveles; desde el menú, sale. Si se está cambiando el nombre o leyendo la política, solo cierra ese cuadro.
     private void atras() {
-        web.evaluateJavascript("(function(){var l=document.getElementById('lista'),h=document.getElementById('hola');"
+        web.evaluateJavascript("(function(){var l=document.getElementById('lista'),h=document.getElementById('hola'),p=document.getElementById('privacidad');"
+                + "if(p&&!p.hidden){p.hidden=true;return 1}"
                 + "if(h&&!h.hidden){if(l.hidden)return 0;h.hidden=true;return 1}"
                 + "if(l&&l.hidden){document.getElementById('mapa').click();return 1}return 0})()",
                 r -> { if (!"1".equals(r)) finish(); });

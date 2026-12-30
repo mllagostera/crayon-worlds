@@ -10,6 +10,15 @@ const cambia = (a, b) => {
   s = s.replace(a, () => b);
 };
 
+// La política que se ve en el juego sale de docs/PRIVACY.md. Sin enlaces: el juego no abre páginas web.
+const politica = md => md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/\[([^\]]+)\]\(https?:\/\/([^)]+)\)/g, '$1 ($2)').replace(/&lt;https?:\/\/(.+?)&gt;/g, '$1')
+  .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>').replace(/`(.+?)`/g, '$1')
+  .trim().split(/\n\s*\n/).slice(1).map(p => // sin el título: ya lo pone la cabecera
+    p.startsWith('## ') ? `<h3>${p.slice(3)}</h3>`
+    : p.startsWith('- ') ? `<ul>${p.slice(2).split('\n- ').map(x => `<li>${x}</li>`).join('')}</ul>`
+    : `<p>${p.replace(/\n(?=<b>)/g, '<br>')}</p>`).join('\n');
+
 const letra = [600, 800].map(p => {
   const f = readFileSync(`node_modules/@fontsource/grandstander/files/grandstander-latin-${p}-normal.woff2`).toString('base64');
   return `@font-face{font-family:Grandstander;font-weight:${p};src:url(data:font/woff2;base64,${f}) format('woff2')}`;
@@ -18,6 +27,7 @@ s = s.replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, () => `<styl
 s = s.replace(/<meta name="claude:search"[^>]*>\n/, '');
 cambia('https://cdn.jsdelivr.net/npm/planck@1.0.0/dist/planck.min.js', 'planck.min.js');
 cambia('No internet. Ask a grown-up.', 'Oops! Ask a grown-up.');
+cambia('See docs/PRIVACY.md', politica(readFileSync('docs/PRIVACY.md', 'utf8')));
 s = s.replaceAll('inset:0;', 'top:0;right:0;bottom:0;left:0;');
 
 // Compatibilidad con WebViews antiguos
