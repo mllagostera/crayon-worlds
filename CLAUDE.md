@@ -7,8 +7,8 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - Textos del juego en inglés, muy cortos (unas 4 palabras) y en mayúsculas (lo hace el CSS).
 - 100 % offline: sin permiso de internet, sin anuncios, sin analítica, sin recursos externos en Android.
 - Se resuelve dibujando. No se puede empujar al dino con el dedo: se probó y se descartó.
-- El nombre del jugador se pide la primera vez (`#hola`), es opcional y solo se guarda en `localStorage` (`dino-nombre`). Se cambia desde el menú. Muéstralo siempre con `textContent`.
-- Google exige que la política de privacidad se lea dentro del juego: botón «Privacy» al final del menú. El texto se edita solo en `docs/PRIVACY.md`; es el único que no va en mayúsculas.
+- El nombre del jugador se pide la primera vez que se juega (`#hola`), es opcional y solo se guarda en `localStorage` (`dino-nombre`). Se cambia desde la portada. Muéstralo siempre con `textContent`.
+- Google exige que la política de privacidad se lea dentro del juego: botón «Privacy» de la portada. El texto se edita solo en `docs/PRIVACY.md`; es el único que no va en mayúsculas.
 - Estética de cera infantil con trazos gruesos. Nada debe tapar la zona de juego.
 - Personajes y gráficos propios: no copiar nombre, niveles ni arte de Crayon Physics Deluxe.
 
@@ -31,6 +31,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y], `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
 - Personajes en `s`: `['ninja'|'rana',x,y,vx,vy]` lanzan; `['elefante',x,y,largo,fuerza]` sopla; `['tigre',x,y]` devuelve al inicio.
 - `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
+- Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Todos los niveles están abiertos; la clase `aqui` marca el siguiente.
 - `encera()` aplica la textura de cera a fondos y sprites.
 - `window.juego` es la API de pruebas: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` es la posición, no el `id`.
 

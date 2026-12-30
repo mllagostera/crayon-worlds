@@ -43,13 +43,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Primero abre el menú de niveles; desde el menú, sale. Si se está cambiando el nombre o leyendo la política, solo cierra ese cuadro.
+    // El juego sube una pantalla; desde la portada, sale.
     private void atras() {
-        web.evaluateJavascript("(function(){var l=document.getElementById('lista'),h=document.getElementById('hola'),p=document.getElementById('privacidad');"
-                + "if(p&&!p.hidden){p.hidden=true;return 1}"
-                + "if(h&&!h.hidden){if(l.hidden)return 0;h.hidden=true;return 1}"
-                + "if(l&&l.hidden){document.getElementById('mapa').click();return 1}return 0})()",
-                r -> { if (!"1".equals(r)) finish(); });
+        web.evaluateJavascript("window.atras?atras():0", r -> { if (!"1".equals(r)) finish(); });
     }
 
     @Override

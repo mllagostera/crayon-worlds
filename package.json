@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "preparar": "node herramientas/preparar.mjs",
-    "probar": "node pruebas/nombre.mjs && node pruebas/privacidad.mjs && node pruebas/niveles.mjs"
+    "probar": "node pruebas/nombre.mjs && node pruebas/privacidad.mjs && node pruebas/pantallas.mjs && node pruebas/niveles.mjs"
   },
   "devDependencies": {
     "@fontsource/grandstander": "6.0.1",

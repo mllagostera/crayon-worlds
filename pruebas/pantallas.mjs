@@ -1,0 +1,72 @@
+// Recorre portada > mundos > niveles > juego, y el botón Atrás de Android (window.atras).
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
+const fallos = [];
+try {
+  for (const viewport of [{width: 859, height: 395}, {width: 1280, height: 800}]) {
+    const pag = await (await nav.newContext({viewport, offline: true})).newPage();
+    pag.on('pageerror', e => fallos.push(e.message));
+    await pag.addInitScript(() => localStorage.setItem('dino-nombre', ''));
+    await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
+    await pag.waitForFunction(() => window.juego);
+    const donde = () => pag.evaluate(() => ['portada', 'mundos', 'lista'].filter(i => !document.getElementById(i).hidden).join() || 'juego');
+    const cabe = id => pag.evaluate(id => { const e = document.getElementById(id); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1; }, id);
+
+    assert.equal(await donde(), 'portada');
+    assert(await cabe('portada'), 'La portada cabe sin desplazarse');
+    await pag.click('#aMundos');
+    assert.equal(await donde(), 'mundos');
+    assert.equal(await pag.locator('#planetas button').count(), 5);
+    assert(await cabe('mundos'), 'Los mundos caben sin desplazarse');
+    await pag.locator('#planetas button').nth(2).click();
+    assert.equal(await donde(), 'lista');
+    assert.equal(await pag.locator('#lista [data-i]').count(), 10);
+    assert(await cabe('lista'), 'Los niveles caben sin desplazarse');
+    assert.equal(await pag.locator('#lista .aqui').getAttribute('data-i'), '20', 'Marca el siguiente nivel');
+    await pag.click('#lista [data-i="22"]');
+    assert.equal(await donde(), 'juego');
+    assert.equal(await pag.textContent('#titulo'), '23');
+
+    // Dibuja, sale al menú y vuelve: el dibujo sigue ahí
+    const {width: w, height: h} = viewport;
+    await pag.evaluate(() => juego.carga(1));
+    const antes = await pag.evaluate(() => juego.trazos());
+    await pag.mouse.move(w * .45, h * .3); await pag.mouse.down(); await pag.mouse.move(w * .6, h * .3, {steps: 8}); await pag.mouse.up();
+    assert.equal(await pag.evaluate(() => juego.trazos()), antes + 1);
+    await pag.click('#mapa');
+    assert.equal(await pag.locator('#lista .aqui').getAttribute('data-i'), '1', 'Marca el nivel a medias');
+    await pag.click('#lista .aqui');
+    assert.equal(await donde(), 'juego');
+    assert.equal(await pag.evaluate(() => juego.trazos()), antes + 1, 'La partida a medias se conserva');
+
+    // Atrás: juego > niveles > mundos > portada > salir
+    const ruta = [];
+    for (let i = 0; i < 4; i++) ruta.push([await pag.evaluate(() => atras()), await donde()].join(' '));
+    assert.deepEqual(ruta, ['1 lista', '1 mundos', '1 portada', '0 portada']);
+    await pag.click('#jugar');
+    assert.equal(await pag.evaluate(() => juego.trazos()), antes + 1, 'Play sigue la partida a medias');
+
+    // Al ganar cuenta en su mundo, y Play lleva al siguiente pendiente
+    await pag.evaluate(() => juego.probar(0));
+    await pag.waitForSelector('#fin:not([hidden])');
+    await pag.evaluate(() => { atras(); atras(); });
+    assert.equal(await pag.locator('#planetas .n').first().textContent(), '1/10');
+    await pag.click('#aPortada');
+    await pag.click('#jugar');
+    assert.equal(await pag.textContent('#titulo'), '2');
+
+    // Tras el último nivel se va a los mundos
+    await pag.evaluate(() => juego.probar(49));
+    await pag.waitForSelector('#fin:not([hidden])');
+    await pag.click('#sigue');
+    assert.equal(await donde(), 'mundos');
+  }
+  assert.deepEqual(fallos, []);
+  console.log('Pantallas correctas');
+} finally {
+  await nav.close();
+}

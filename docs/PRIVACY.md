@@ -17,7 +17,7 @@ in the app.
 
 The game saves two things on the device:
 
-- **The player's name.** The game asks for it the first time it is opened. It is
+- **The player's name.** The game asks for it the first time you play. It is
   optional: leave the box empty and press Play. A nickname works just as well. The name
   is only used to show it on the screen, for example "You win, Leo!".
 - **Progress:** which levels have been won, and their stars.
@@ -41,7 +41,7 @@ with other people from the game.
 
 Everything the game saves is under your control, on your device:
 
-- **See or change the name:** open the level menu and tap the button with the name.
+- **See or change the name:** on the first screen, tap the button with the name.
 - **Delete the name:** do the same, empty the box and press Play.
 - **Delete everything:** clear the app's storage in the Android settings, or uninstall
   the app. If Android backup is on, a copy may remain in the Google account until it is

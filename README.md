@@ -10,6 +10,7 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 | `herramientas/preparar.mjs` | Genera la versión offline para Android |
 | `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
 | `pruebas/privacidad.mjs` | Comprueba que la política de privacidad se lee dentro del juego |
+| `pruebas/pantallas.mjs` | Recorre portada, mundos, niveles y el botón Atrás |
 | `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
 | `docs/PLAY_STORE.md` | Textos y respuestas para la ficha de Google Play |
 | `docs/ficha/` | Imágenes de la ficha, generadas con `herramientas/ficha.mjs` |
@@ -49,7 +50,7 @@ El identificador es `com.vansid.crayonworlds`, con el mismo prefijo que Throwing
 
 La primera vez, el juego pide un nombre (opcional). Se guarda en el dispositivo junto a las estrellas y el juego no lo envía a ningún servidor. La copia de seguridad de Android, si está activada, puede incluirlo en la cuenta de Google del usuario.
 
-Política completa, en inglés, para la ficha de Google Play: [`docs/PRIVACY.md`](docs/PRIVACY.md). El botón «Privacy» del menú muestra ese mismo texto: `npm run preparar` lo copia. Si cambia lo que guarda el juego, actualízala junto con su fecha.
+Política completa, en inglés, para la ficha de Google Play: [`docs/PRIVACY.md`](docs/PRIVACY.md). El botón «Privacy» de la portada muestra ese mismo texto: `npm run preparar` lo copia. Si cambia lo que guarda el juego, actualízala junto con su fecha.
 
 ## Licencias de terceros
 

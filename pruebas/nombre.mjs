@@ -15,28 +15,33 @@ const abre = async () => {
 };
 try {
   const pag = await abre();
-  assert(await pag.isVisible('#hola'), 'La primera vez se pide el nombre');
+  assert(await pag.isHidden('#hola'), 'La portada se ve antes que la pregunta');
+  await pag.click('#jugar');
+  assert(await pag.isVisible('#hola'), 'La primera vez que se juega se pide el nombre');
   await pag.fill('#nombre', '  <b>Leo</b>');
   await pag.press('#nombre', 'Enter');
   assert(await pag.isHidden('#hola'), 'Al aceptar se cierra');
   await pag.reload();
   await pag.waitForFunction(() => window.juego);
+  await pag.click('#jugar');
   assert(await pag.isHidden('#hola'), 'No se vuelve a pedir');
-  await pag.click('#mapa');
+  await pag.reload();
+  await pag.waitForFunction(() => window.juego);
   assert.equal(await pag.textContent('#quien'), '<b>Leo</b>', 'El nombre se muestra como texto, no como HTML');
   await pag.click('#quien');
   await pag.fill('#nombre', 'Ana');
   await pag.click('#listo');
-  assert.equal(await pag.textContent('#quien'), 'Ana', 'Se cambia desde el menú');
-  await pag.click('#cierra');
+  assert.equal(await pag.textContent('#quien'), 'Ana', 'Se cambia desde la portada');
   assert((await pag.evaluate(() => juego.probar(0))).gana);
   await pag.waitForSelector('#fin:not([hidden])');
   assert.equal(await pag.textContent('#ft'), 'You win, Ana!');
 
   const otra = await abre();
+  await otra.click('#jugar');
   await otra.click('#listo');
   await otra.reload();
   await otra.waitForFunction(() => window.juego);
+  await otra.click('#jugar');
   assert(await otra.isHidden('#hola'), 'Dejarlo vacío también cuenta como contestado');
   console.log('Nombre correcto');
 } finally {
