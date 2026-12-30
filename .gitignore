@@ -8,3 +8,6 @@ android/local.properties
 *.keystore
 *service-account*.json
 .idea/
+docs/ficha/movil/
+docs/ficha/tablet-7/
+docs/ficha/tablet-10/

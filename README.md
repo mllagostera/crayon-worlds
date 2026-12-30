@@ -11,6 +11,8 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 | `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
 | `pruebas/privacidad.mjs` | Comprueba que la política de privacidad se lee dentro del juego |
 | `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
+| `docs/PLAY_STORE.md` | Textos y respuestas para la ficha de Google Play |
+| `docs/ficha/` | Imágenes de la ficha, generadas con `herramientas/ficha.mjs` |
 | `docs/PRIVACY.md` | Política de privacidad |
 | `android/` | App Android (un WebView sin permiso de internet) |
 
