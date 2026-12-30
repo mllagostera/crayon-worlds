@@ -15,7 +15,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 ## Estado
 
 - Universo 1: 50 niveles, 5 mundos (`MUNDOS`): Dinos, Robots, Space, Ninjas, Jungle; 10 por mundo.
-- Universo 2, más difícil y cerrado hasta superar los 50: Ice hecho (51-60). Previstos: Candy (rebota), Ocean (flota), Volcano (plataformas móviles) y Magic (portales y mezcla).
+- Universo 2, más difícil y cerrado hasta superar los 50: Ice (51-60) y Candy (61-70) hechos. Previstos: Ocean (flota), Volcano (plataformas móviles) y Magic (portales y mezcla).
 - La compilación de Gradle (APK y AAB firmado) está comprobada.
 - Pendiente: crear la clave de subida y dar de alta la app en Play. Pasos en README.md.
 
@@ -29,12 +29,12 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 ## Cómo funciona `web/index.html`
 
 - Física: Planck 1.0.0. Mundo de 16 x 10 unidades con **y hacia abajo**. La cabecera tapa y < 0,65.
-- Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y] (en hielo se pinta como agua), `hielo:1` el dino resbala, `fino` [x1,x2,y] hielo que se rompe, `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
+- Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y] (en hielo se pinta como agua), `hielo:1` el dino resbala, `fino` [x1,x2,y] hielo que se rompe, `goma` gelatina que rebota ([x1,x2,y,fuerza] o, en pared, [x,y1,y2,fuerza,1]), `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
 - Personajes en `s`: `['ninja'|'rana',x,y,vx,vy]` lanzan; `['elefante',x,y,largo,fuerza]` sopla; `['tigre',x,y]` devuelve al inicio.
 - `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
 - Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Dentro de un universo abierto, todos los niveles lo están; la clase `aqui` marca el siguiente.
 - `viaja(i)` carga el nivel `i` con la transición del cohete (1 s como mucho, sin contar la carga); con movimiento reducido llama a `carga(i)` sin más. Úsala al entrar en un nivel, no al reintentarlo.
-- Universos: `uniDe(m)`, `abierto()` y `cruzaUniverso(u)` (remolino de ceras). La puerta es `#puerta`, en los mundos.
+- Universos: `uniDe(m)`, `abierto()` y `cruzaUniverso(u)` (remolino de ceras). La puerta es `#puerta`, en los mundos. El APK de prueba (depurable) carga `index.html#prueba`, que la abre siempre.
 - `celebra()` muestra `#fiesta` al ganar el último nivel que faltaba en un mundo (o en el universo), en cualquier orden. Sale una vez: cuando el mundo pasa a estar completo.
 - Música: `web/musica.ogg` (CC0; el bucle va de `loopStart` a `loopEnd`). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada (`dino-musica`) y Android la para con `window.pausa(true)`.
 - `encera()` aplica la textura de cera a fondos y sprites.

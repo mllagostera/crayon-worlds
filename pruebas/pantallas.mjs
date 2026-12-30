@@ -114,6 +114,16 @@ try {
     assert.equal(await pag.textContent('#fiT'), 'You did it!');
     assert(await cabe('fiesta'));
   }
+  // El APK de prueba entra con #prueba y encuentra abierto el universo 2
+  const atajo = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'reduce'})).newPage();
+  atajo.on('pageerror', e => fallos.push(e.message));
+  await atajo.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba');
+  await atajo.waitForFunction(() => window.juego);
+  await atajo.click('#aMundos');
+  await atajo.click('#listo');
+  await atajo.click('#puerta');
+  assert.equal(await atajo.textContent('#mundos h2'), 'Universe 2');
+
   // Transición del cohete: tapa la carga, la física espera y un segundo toque no hace nada
   const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'no-preference'})).newPage();
   pag.on('pageerror', e => fallos.push(e.message));
