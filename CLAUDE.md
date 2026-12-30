@@ -22,7 +22,8 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 
 - `npm install && npx playwright install chromium`
 - `npm run preparar`: genera los assets de Android desde `web/index.html`.
-- `npm run probar`: obligatorio tras tocar niveles, física o el nombre (ejecuta antes `preparar`).
+- `npm run probar`: obligatorio tras tocar niveles, física, el nombre, animaciones, colores o sonido (ejecuta antes `preparar`).
+- `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: riesgos para la salud según WCAG 2.2, BT.1702 y EBU R 128. Si salta, corrige el juego; no subas el umbral. Si cambias un medidor, comprueba que sigue detectando los controles.
 - `cd android && ./gradlew assembleDebug`
 
 ## Cómo funciona `web/index.html`
