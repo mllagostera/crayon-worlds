@@ -169,6 +169,19 @@ try {
     return quedan;
   });
   assert.deepEqual(quedan, [1, 0], 'El segundo aviso pide borrar todo');
+  // Hielo que se rompe, gelatina, agua y burbujas: reiniciar y deshacer no los estropea
+  const perdidos = await pag.evaluate(() => {
+    const mal = [];
+    for (let i = juego.universo2; i < juego.n; i++) {
+      const {sol, rueda} = juego.nivel(i); if (!rueda) continue;
+      dedo.entra(i); for (let k = 0; k <= sol.length; k++) document.getElementById('robot').click();
+      for (const s of sol) { dedo.pinta(s); dedo.pasa(.5); }
+      document.getElementById('otra').click(); dedo.pasa(1.5); document.getElementById('deshacer').click(); dedo.pasa(25, dedo.gana);
+      if (!dedo.gana()) mal.push(i + 1);
+    }
+    return mal;
+  });
+  assert.deepEqual(perdidos, [], 'Tras deshacer un reinicio se puede ganar');
   // Donde el dino no rueda solo, al borrar vuelve a la salida: si no, corta la línea siguiente
   await pag.evaluate(() => { dedo.entra(13); for (let k = 0; k < 3; k++) document.getElementById('robot').click(); dedo.pinta(juego.nivel(13).sol[1]); dedo.pasa(1.2); });
   assert.notDeepEqual(await dino(), await salida(13), 'El palo lo empuja');

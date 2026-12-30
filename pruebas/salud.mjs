@@ -218,6 +218,15 @@ async function graba(que, prepara, segundos, acaba, cada) {
 const gana = l => pag => pag.evaluate(l => { document.getElementById('portada').hidden = true; for (const i of l) juego.probar(i); }, l);
 const rango = (a, n) => Array.from({length: n}, (_, i) => a + i);
 const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+// El remolino usa temporizadores: también tienen que ir con el reloj de mentira
+async function cruza(pag) {
+  await pag.evaluate(() => {
+    const lista = []; window.setTimeout = (f, ms) => lista.push([performance.now() + ms, f]);
+    window.citas = {mira() { for (const c of lista.splice(0)) c[0] <= performance.now() ? c[1]() : lista.push(c); }};
+    document.getElementById('puerta').click();
+  });
+  assert(await pag.isVisible('#agujero'), 'Sale el remolino');
+}
 const escenas = () => {
   const r = azar(7);
   return [
@@ -225,6 +234,11 @@ const escenas = () => {
     ['Victoria', gana([0]), 3.5, '#fin'],
     ['Fiesta de un mundo', gana(rango(0, 10)), 6.5, '#fiesta'],
     ['Fiesta final', pag => pag.evaluate(() => juego.n).then(n => gana(rango(0, n))(pag)), 6.5, '#fiesta'],
+    ['Paso al otro universo', async pag => {
+      await gana(rango(0, await pag.evaluate(() => juego.universo2)))(pag);
+      await pag.evaluate(() => { document.getElementById('fiesta').hidden = true; document.getElementById('aMundos').click(); });
+      await cruza(pag);
+    }, 2.5, '#mundos', pag => pag.evaluate(() => citas.mira())],
     ['Diez toques por segundo', pag => pag.evaluate(() => { document.getElementById('portada').hidden = true; juego.carga(0); }), 6, 'body', async (pag, f) => { // sin salir de la partida ni entrar en la política
       if (f % 6 === 0) await pag.evaluate(k => { const b = [...document.querySelectorAll('header button,#ceras button,#fin button,#lista button,#planetas button')].filter(b => b.offsetParent); b[Math.floor(k * b.length)]?.click(); }, r());
     }],
@@ -248,6 +262,9 @@ async function mareo() {
   await pag.evaluate(() => { for (let i = 0; i < 10; i++) juego.probar(i); });
   await pag.waitForSelector('#fiesta:not([hidden])');
   assert.equal(await animadas(), 0, 'Con movimiento reducido no hay confeti ni vuelo');
+  await pag.evaluate(() => { for (let i = 0; i < juego.universo2; i++) juego.probar(i); document.getElementById('fiesta').hidden = true; document.getElementById('aMundos').click(); document.getElementById('puerta').click(); });
+  assert(await pag.isHidden('#agujero'), 'Con movimiento reducido no hay remolino');
+  assert.equal(await pag.textContent('#mundos h2'), 'Universe 2');
   await pag.close();
   // Sin movimiento reducido, lo que ocupa toda la pantalla dura como mucho 1 s (criterio propio)
   const otra = await abre();
@@ -255,7 +272,23 @@ async function mareo() {
   let ms = 0;
   while (ms < 3000 && await otra.isVisible('#viaje')) { await otra.evaluate(() => avanza(20)); ms += 20; }
   assert(ms <= 1000, `La transición dura ${ms} ms`);
-  informe.push(`Mareo: la transición dura ${ms} ms y desaparece con movimiento reducido`);
+  // El remolino crece desde el centro: cuenta el tiempo en que tapa la pantalla entera, y no puede dar saltos de giro
+  await otra.evaluate(() => { for (let i = 0; i < juego.universo2; i++) juego.probar(i); document.getElementById('fiesta').hidden = true; atras(); atras(); document.getElementById('aMundos').click(); });
+  await cruza(otra);
+  let tapa = 0, salto = 0, antes = null, fuera = 0;
+  for (; fuera < 5000 && await otra.isVisible('#agujero'); fuera += 20) {
+    const [escala, giro, opaco] = await otra.evaluate(async () => {
+      citas.mira(); await avanza(20); const c = document.querySelector('#agujero canvas'), e = getComputedStyle(c), m = new DOMMatrix(e.transform);
+      return [Math.hypot(m.a, m.b) * c.offsetWidth / 2 / Math.hypot(innerWidth / 2, innerHeight / 2), Math.atan2(m.b, m.a) * 180 / Math.PI, +e.opacity];
+    });
+    if (escala >= 1 && opaco > .5) tapa += 20;
+    if (antes !== null && escala > .05 && opaco > .05) salto = Math.max(salto, Math.abs((giro - antes + 540) % 360 - 180));
+    antes = giro;
+  }
+  assert(fuera < 5000, 'El remolino se quita');
+  assert(tapa > 0 && tapa <= 1000, `El remolino tapa la pantalla ${tapa} ms`);
+  assert(salto <= 12, `El remolino da un salto de ${salto.toFixed(0)} grados en 20 ms (criterio propio: 12)`);
+  informe.push(`Mareo: la transición dura ${ms} ms, el remolino tapa la pantalla ${tapa} ms, y los dos desaparecen con movimiento reducido`);
   await otra.close();
 }
 

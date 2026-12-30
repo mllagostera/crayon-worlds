@@ -14,6 +14,9 @@ for (let i = 0; i < n; i++) {
   const r = await pag.evaluate(i => juego.probar(i), i);
   const solo = await pag.evaluate(i => juego.nada(i), i);
   if (!r.gana) fallos.push(`Nivel ${i + 1}: la pista no lo resuelve`);
+  // En el universo 2, más difícil, cada trazo de la solución tiene que hacer falta
+  const sobra = await pag.evaluate(i => i < juego.universo2 ? '' : juego.sobra(i), i);
+  if (sobra) fallos.push(`Nivel ${i + 1}: ${sobra} trazos`);
   if (!solo.startsWith('ok')) fallos.push(`Nivel ${i + 1}: se gana sin dibujar`);
 }
 await nav.close();

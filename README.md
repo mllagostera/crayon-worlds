@@ -1,6 +1,6 @@
 # Crayon Worlds
 
-Juego de puzles con física para niños: se dibuja con ceras y los trazos se vuelven objetos reales. 50 niveles en 5 mundos, sin conexión y sin anuncios.
+Juego de puzles con física para niños: se dibuja con ceras y los trazos se vuelven objetos reales. 80 niveles en 8 mundos (los 30 últimos, en un segundo universo que se abre al superar los 50 primeros), sin conexión y sin anuncios.
 
 ## Estructura
 

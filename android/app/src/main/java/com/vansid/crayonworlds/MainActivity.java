@@ -37,7 +37,9 @@ public class MainActivity extends Activity {
         ajustes.setSupportZoom(false);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // las teclas de volumen, siempre para la música
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        // El APK de prueba abre el universo 2 sin superar los 50 niveles. La versión de Google Play no es depurable.
+        boolean prueba = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        web.loadUrl("file:///android_asset/index.html" + (prueba ? "#prueba" : ""));
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::atras);

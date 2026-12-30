@@ -22,6 +22,9 @@ try {
     assert.equal(await donde(), 'mundos');
     assert.equal(await pag.locator('#planetas button').count(), 5);
     assert(await cabe('mundos'), 'Los mundos caben sin desplazarse');
+    assert.equal(await pag.textContent('#puerta'), '0/50');
+    await pag.click('#puerta');
+    assert.equal(await pag.textContent('#mundos h2'), 'Worlds', 'El universo 2 está cerrado');
     await pag.locator('#planetas button').nth(2).click();
     assert.equal(await donde(), 'lista');
     assert.equal(await pag.locator('#lista [data-i]').count(), 10);
@@ -94,7 +97,33 @@ try {
     assert(await cabe('fiesta'), 'La fiesta final cabe sin desplazarse');
     await pag.click('#fiesta .si');
     assert.equal(await donde(), 'mundos');
+
+    // Universo 2: se abre, se puede ir y volver, y Play lleva a su primer nivel
+    assert.equal(await pag.textContent('#mundos h2'), 'Universe 2');
+    assert(await cabe('mundos'), 'El universo 2 cabe sin desplazarse');
+    await pag.click('#puerta');
+    assert.equal(await pag.locator('#planetas button').count(), 5);
+    await pag.click('#puerta');
+    await pag.click('#aPortada');
+    await pag.click('#jugar');
+    assert.equal(await pag.textContent('#titulo'), '51');
+    await pag.evaluate(() => { atras(); atras(); });
+    assert.equal(await pag.textContent('#mundos h2'), 'Universe 2', 'Atrás no cambia de universo');
+    await gana(Array.from({length: await pag.evaluate(() => juego.n) - 50}, (_, i) => 50 + i));
+    await pag.waitForSelector('#fiesta:not([hidden])');
+    assert.equal(await pag.textContent('#fiT'), 'You did it!');
+    assert(await cabe('fiesta'));
   }
+  // El APK de prueba entra con #prueba y encuentra abierto el universo 2
+  const atajo = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'reduce'})).newPage();
+  atajo.on('pageerror', e => fallos.push(e.message));
+  await atajo.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba');
+  await atajo.waitForFunction(() => window.juego);
+  await atajo.click('#aMundos');
+  await atajo.click('#listo');
+  await atajo.click('#puerta');
+  assert.equal(await atajo.textContent('#mundos h2'), 'Universe 2');
+
   // Transición del cohete: tapa la carga, la física espera y un segundo toque no hace nada
   const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'no-preference'})).newPage();
   pag.on('pageerror', e => fallos.push(e.message));
@@ -107,6 +136,15 @@ try {
   await pag.waitForSelector('#viaje', {state: 'hidden', timeout: 5000});
   assert(await pag.isHidden('#portada'));
   assert.equal(await pag.textContent('#titulo'), '1');
+
+  // Paso al otro universo
+  await pag.evaluate(() => { for (let i = 0; i < 50; i++) juego.probar(i); });
+  await pag.waitForSelector('#fiesta:not([hidden])');
+  await pag.click('#fiesta .si');
+  assert(await pag.isVisible('#agujero'), 'Sale el remolino');
+  assert.equal(await pag.evaluate(() => atras()), 1);
+  await pag.waitForSelector('#agujero', {state: 'hidden', timeout: 8000});
+  assert.equal(await pag.textContent('#mundos h2'), 'Universe 2');
   assert.deepEqual(fallos, []);
   console.log('Pantallas correctas');
 } finally {
