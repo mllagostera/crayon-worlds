@@ -15,7 +15,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 ## Estado
 
 - Universo 1: 50 niveles, 5 mundos (`MUNDOS`): Dinos, Robots, Space, Ninjas, Jungle; 10 por mundo.
-- Universo 2, más difícil y cerrado hasta superar los 50: Ice (51-60), Candy (61-70), Ocean (71-80) y Volcano (81-90) hechos. Previsto: Magic (portales y mezcla).
+- Universo 2, más difícil y cerrado hasta superar los 50: Ice (51-60), Candy (61-70), Ocean (71-80), Volcano (81-90) y Magic (91-100). Los 100 niveles previstos están hechos.
 - La compilación de Gradle (APK y AAB firmado) está comprobada.
 - Pendiente: crear la clave de subida y dar de alta la app en Play. Pasos en README.md.
 
@@ -30,7 +30,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 ## Cómo funciona `web/index.html`
 
 - Física: Planck 1.0.0. Mundo de 16 x 10 unidades con **y hacia abajo**. La cabecera tapa y < 0,65.
-- Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y] (en hielo se pinta como agua), `hielo:1` el dino resbala, `fino` [x1,x2,y] hielo que se rompe, `goma` gelatina que rebota ([x1,x2,y,fuerza] o, en pared, [x,y1,y2,fuerza,1]), `agua` [x1,x2,y,corriente] donde flota, `burbujas` [x1,x2,arriba,abajo,sentido] que lo suben, `barca` [x1,y1,x2,y2,ancho,salida(,bx,by)] piedra que espera al dino, lo lleva y vuelve (con botón, solo mientras un dibujo lo pisa), `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
+- Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y] (en hielo se pinta como agua), `hielo:1` el dino resbala, `fino` [x1,x2,y] hielo que se rompe, `goma` gelatina que rebota ([x1,x2,y,fuerza] o, en pared, [x,y1,y2,fuerza,1]), `agua` [x1,x2,y,corriente] donde flota, `burbujas` [x1,x2,arriba,abajo,sentido] que lo suben, `barca` [x1,y1,x2,y2,ancho,salida(,bx,by)] piedra que espera al dino, lo lleva y vuelve (con botón, solo mientras un dibujo lo pisa), `portal` [x1,y1,x2,y2,vx,vy] puerta mágica: entra por la 1 y sale por la 2 siempre a la misma velocidad (máximo dos por nivel: estrella y luna), `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
 - Personajes en `s`: `['ninja'|'rana',x,y,vx,vy]` lanzan; `['elefante',x,y,largo,fuerza]` sopla; `['tigre',x,y]` y `['pez',x,y]` devuelven al inicio.
 - `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
 - Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Dentro de un universo abierto, todos los niveles lo están; la clase `aqui` marca el siguiente.
@@ -56,6 +56,6 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 ## Al crear niveles
 
 1. Comprueba `probar(i)`, que `nada(i)` empiece por `ok` y `node pruebas/torcidos.mjs <nivel>` (posición desde 1; 100 intentos con trazos torcidos, mínimo 90 %).
-2. En el universo 2, `juego.sobra(i)` debe devolver `''`: cada trazo hace falta.
+2. En el universo 2, `juego.sobra(i)` debe devolver `''`: cada trazo hace falta. Si hay varios pisos, no pongas un hueco encima de otro: la línea de abajo recoge al dino que cae.
 3. Haz una captura a 859x395 (móvil) y a 1280x800 (tablet).
 4. No subas claves, `.jks` ni cuentas de servicio al repositorio.
