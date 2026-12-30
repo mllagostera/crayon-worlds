@@ -10,7 +10,7 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 | `herramientas/preparar.mjs` | Genera la versión offline para Android |
 | `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
 | `pruebas/privacidad.mjs` | Comprueba que la política de privacidad se lee dentro del juego |
-| `pruebas/pantallas.mjs` | Recorre portada, mundos, niveles y el botón Atrás |
+| `pruebas/pantallas.mjs` | Recorre portada, mundos, niveles, transición, celebraciones y el botón Atrás |
 | `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
 | `docs/PLAY_STORE.md` | Textos y respuestas para la ficha de Google Play |
 | `docs/ficha/` | Imágenes de la ficha, generadas con `herramientas/ficha.mjs` |

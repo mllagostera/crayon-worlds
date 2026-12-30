@@ -13,7 +13,7 @@ try {
     await pag.addInitScript(() => localStorage.setItem('dino-nombre', ''));
     await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
     await pag.waitForFunction(() => window.juego);
-    const donde = () => pag.evaluate(() => ['portada', 'mundos', 'lista'].filter(i => !document.getElementById(i).hidden).join() || 'juego');
+    const donde = () => pag.evaluate(() => ['portada', 'mundos', 'lista', 'fiesta'].filter(i => !document.getElementById(i).hidden).join() || 'juego');
     const cabe = id => pag.evaluate(id => { const e = document.getElementById(id); return e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1; }, id);
 
     assert.equal(await donde(), 'portada');
@@ -63,6 +63,36 @@ try {
     await pag.evaluate(() => juego.probar(49));
     await pag.waitForSelector('#fin:not([hidden])');
     await pag.click('#sigue');
+    assert.equal(await donde(), 'mundos');
+
+    // Fin de un mundo: al ganar el último que faltaba, aunque no sea el 10
+    const gana = l => pag.evaluate(l => l.every(i => juego.probar(i).gana), l);
+    assert(await gana([1, 2, 3, 5, 6, 7, 8, 9, 4]));
+    await pag.waitForSelector('#fiesta:not([hidden])');
+    assert.equal(await pag.textContent('#fiT'), 'Dinos done!');
+    assert(await cabe('fiesta'), 'La fiesta cabe sin desplazarse');
+    assert((await pag.locator('.vuelo i canvas').boundingBox()).height > 30, 'Se ve el cohete');
+    const colores = await pag.locator('#fiesta .f button').first().evaluate(b => [getComputedStyle(b).color, getComputedStyle(b).backgroundColor]);
+    assert.notEqual(...colores, 'El texto del botón se lee');
+    await pag.click('#fiesta .si');
+    assert.equal(await pag.textContent('#titulo'), '11', 'Next lleva al mundo siguiente');
+    await gana([4]);
+    await pag.waitForSelector('#fin:not([hidden])');
+    assert.equal(await donde(), 'juego', 'No se celebra dos veces');
+
+    // Si se sale durante el despegue, la fiesta no se pierde
+    await gana(Array.from({length: 10}, (_, i) => 10 + i));
+    await pag.evaluate(() => atras());
+    assert.equal(await pag.textContent('#fiT'), 'Robots done!');
+    await pag.evaluate(() => atras());
+    assert.equal(await donde(), 'mundos');
+
+    // Fin del juego
+    await gana(Array.from({length: 29}, (_, i) => 20 + i));
+    await pag.waitForSelector('#fiesta:not([hidden])');
+    assert.equal(await pag.textContent('#fiT'), 'You did it!');
+    assert(await cabe('fiesta'), 'La fiesta final cabe sin desplazarse');
+    await pag.click('#fiesta .si');
     assert.equal(await donde(), 'mundos');
   }
   // Transición del cohete: tapa la carga, la física espera y un segundo toque no hace nada

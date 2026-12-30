@@ -67,8 +67,8 @@ header svg{width:32px;height:32px;flex:none}
 #viaje canvas{position:absolute;top:0;right:auto;bottom:auto;left:0}
 #viaje canvas+canvas{left:91%;top:18%;width:auto;height:64%}
 /* Portada > mundos > niveles */
-#portada,#mundos{background:#2a1446}
-#portada>div,#mundos>div{position:relative}
+#portada,#mundos,#fiesta{background:#2a1446}
+#portada>div,#mundos>div,#fiesta>div{position:relative}
 #portada{justify-items:start;padding:12px max(24px,6vw)}
 #portada h1{margin:0 0 2vh;font-size:min(19vh,11vw);line-height:.98;font-weight:800;letter-spacing:.01em;color:var(--paper);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
 #jugar{background:var(--hot);color:#2b0f22;font-weight:800;font-size:clamp(30px,8vh,56px);line-height:1;border-width:4px;padding:.38em 1.1em .28em;margin-bottom:2.5vh}
@@ -79,10 +79,24 @@ header svg{width:32px;height:32px;flex:none}
 #mundos h2{color:var(--paper)}
 #planetas{align-self:center;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 max(10px,2vw) 4vh}
 #planetas button{flex-direction:column;gap:4px;border:0;background:none;padding:0;color:var(--paper);font-size:clamp(22px,2.7vw,36px);font-weight:800;line-height:1.1}
-#planetas canvas{position:static;height:auto;touch-action:manipulation;pointer-events:none}
+#planetas canvas,.vuelo canvas{position:static;height:auto;touch-action:manipulation;pointer-events:none}
 .n{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px 20px 15px 21px;padding:4px 12px 2px;font-size:clamp(18px,2vw,26px)}
 .n svg{width:1.1em;height:1.1em}
 .aqui .n,#lista .aqui{background:var(--hot);color:#2b0f22}
+/* Fin de un mundo, o del juego */
+#fiesta{grid-template-rows:auto minmax(0,1fr) auto;padding:max(12px,3vh) 16px;text-align:center;color:var(--paper)}
+#fiesta h2{margin:0;font-size:min(15vh,8vw);line-height:1;font-weight:800;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
+#fiesta p{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:1vh 0 0;font-size:clamp(22px,2.8vw,36px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+#fiesta .f{display:flex;gap:12px;justify-content:center;color:var(--ink)}
+#fiesta .f .si{background:var(--hot);color:#2b0f22;font-weight:800;font-size:clamp(24px,5vh,36px);padding-inline:1.2em}
+.vuelo{display:flex;align-items:center;justify-content:space-between;width:min(86vw,1100px);height:100%;padding:1vh 0}
+.vuelo canvas{width:auto;max-width:19%;max-height:100%;object-fit:contain}
+.vuelo.dos canvas{max-width:32%}.vuelo.dos canvas:last-of-type{max-height:72%}
+.vuelo i{position:absolute;left:50%;top:50%;width:0;height:0}
+.vuelo i canvas{position:absolute;width:170px;max-width:none!important;max-height:none!important;height:auto;left:-85px;top:-55px}
+#confeti{position:fixed!important;inset:0;overflow:hidden;pointer-events:none}
+#confeti b{position:absolute;top:-40px;width:12px;height:30px;border:2px solid var(--ink);border-radius:5px;animation:cae 3s linear both}
+@keyframes cae{to{transform:translateY(calc(100vh + 90px)) rotate(700deg)}}
 #lista .t{background:var(--paper)}#lista .n{margin-left:auto}
 .g{align-self:center;width:100%;height:100%;max-height:560px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(12px,2vw,22px);padding:clamp(12px,2.5vw,28px) max(16px,5vw)}
 .g button{flex-direction:column;gap:4px;min-height:88px;padding:8px 4px;line-height:1.1;font-size:clamp(20px,2.3vw,30px)}
@@ -94,6 +108,7 @@ header svg{width:32px;height:32px;flex:none}
 <div id="portada" class="capa" hidden><canvas></canvas><div><h1>Crayon<br>Worlds</h1><button id="jugar">Play</button><div class="f"><button id="aMundos">Worlds</button><button id="quien" aria-label="Change your name"></button><button id="priv">Privacy</button></div></div></div>
 <div id="mundos" class="capa" hidden><canvas></canvas><div class="t"><button id="aPortada">Back</button><h2>Worlds</h2></div><div id="planetas"></div></div>
 <div id="lista" class="capa" hidden></div>
+<div id="fiesta" class="capa" role="dialog" aria-labelledby="fiT" hidden><canvas></canvas><div><h2 id="fiT"></h2><p></p></div><div class="vuelo"></div><div class="f"></div><div id="confeti"></div></div>
 <div id="viaje" aria-hidden="true" hidden><div></div></div>
 <div id="privacidad" class="capa" role="dialog" aria-label="Privacy" hidden><div class="t"><h2>Privacy</h2><button id="cierraP">Back</button></div><div id="politica">See docs/PRIVACY.md</div></div>
 <div id="hola" class="capa" hidden><form autocomplete="off"><h2><label for="nombre">What's your name?</label></h2><div><input id="nombre" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="listo">Play</button></div></form></div>
@@ -257,7 +272,7 @@ const toca=(b,p)=>{for(let f=b.getFixtureList();f;f=f.getNext())if(f.testPoint(V
 function borra(){const o=objs.pop();if(!o)return;trazos--;if(o.bolt){bolts=bolts.filter(b=>b!==o.bolt)}else{bolts=bolts.filter(b=>b.b!==o.body);objs=objs.filter(x=>!x.bolt||bolts.includes(x.bolt));W.destroyBody(o.body);tito.setAwake(true);objs.forEach(x=>x.body?.setAwake(true))}}
 function paso(){reloj+=1/60;let rodando=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching())rodando=true;const p0=tito.getPosition().clone(),v0=tito.getLinearVelocity().clone();W.step(1/60,8,4);if(rodando)impulso(p0,v0);const t=tito.getPosition();if(estado!=='juega')return;
   const [mx,my]=L.meta;if(Math.abs(t.x-mx)<.7&&t.y>my-1.9&&t.y<my+.1){estado='gana';tWin=0;W.destroyBody(tito);tito={getPosition:()=>V(mx,my-1),getAngle:()=>0};
-    const e=trazos<=L.sol.length;hechos[L.id]=Math.max(est(nv),e?2:1);guarda();$('voz').textContent='3, 2, 1!';return}
+    const e=trazos<=L.sol.length,nuevo=!est(nv);hechos[L.id]=Math.max(est(nv),e?2:1);guarda();if(nuevo&&!faltaEn(L.m))porCelebrar=L.m;$('voz').textContent='3, 2, 1!';return}
   const lava=(L.lava||[]).some(([a,b,y])=>t.x>a&&t.x<b&&t.y+R*.6>y);
   const v=tito.getLinearVelocity();quieto=Math.hypot(v.x,v.y)<.12&&Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.8?quieto+1/60:0;
   if(seres(t)||lava||t.y>11||t.x<-2.500||t.x>18.500||quieto>2)vuelve(t);
@@ -283,7 +298,7 @@ function nube(x,y){for(let i=0;i<12;i++)polvo.push({x,y,a:Math.random()*TAU,v:1+
 const cv=$('lienzo'),X=cv.getContext('2d'),bg=document.createElement('canvas');let sem=1,E=50,ox=0,oy=0,DPR=1,cw=0,ch=0;
 const TINTA='#3a1d3f';
 const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
-function mide(){DPR=Math.min(devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;cv.width=cw*DPR;cv.height=ch*DPR;const top=document.querySelector('header').getBoundingClientRect().bottom,iz=$('ceras').getBoundingClientRect().left+52,w=cw-iz-6,h=ch-top;E=Math.min(w/16,h/9.100);ox=iz+(w-16*E)/2;oy=top+(h-9.100*E)/2-.65*E;laminas();for(const p of['portada','mundos'])if(!$(p).hidden)cielo(p,p==='portada');if(L){fondo();objs.forEach(o=>o.body&&sprite(o))}}
+function mide(){DPR=Math.min(devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;cv.width=cw*DPR;cv.height=ch*DPR;const top=document.querySelector('header').getBoundingClientRect().bottom,iz=$('ceras').getBoundingClientRect().left+52,w=cw-iz-6,h=ch-top;E=Math.min(w/16,h/9.100);ox=iz+(w-16*E)/2;oy=top+(h-9.100*E)/2-.65*E;laminas();for(const p of['portada','mundos','fiesta'])if(!$(p).hidden)cielo(p,p==='portada');if(L){fondo();objs.forEach(o=>o.body&&sprite(o))}}
 const mundo=(c,q=1)=>c.setTransform(E*DPR*q,0,0,E*DPR*q,ox*DPR*q,oy*DPR*q);
 const NT=256;function ruido(n){const g=Array.from({length:n*n},()=>az()),o=new Float32Array(NT*NT),k=n/NT;for(let y=0;y<NT;y++)for(let x=0;x<NT;x++){const X=x*k,Y=y*k,i=X|0,j=Y|0,f=X-i,h=Y-j,u=f*f*(3-2*f),v=h*h*(3-2*h),a=g[j*n+i],b=g[j*n+(i+1)%n],c=g[(j+1)%n*n+i],d=g[(j+1)%n*n+(i+1)%n];o[y*NT+x]=(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}return o}
 const N1=ruido(9),N2=ruido(9),N3=ruido(40),N4=ruido(40),GN=(()=>{const a=ruido(128),b=ruido(74),o=new Float32Array(NT*NT);for(let y=0;y<NT;y++)for(let x=0;x<NT;x++){const i=y*NT+x;o[i]=a[i]*.55+b[i]*.45+.17*Math.sin((x*17+y*13)/NT*TAU+N1[i]*7)}return o})();
@@ -398,8 +413,8 @@ $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=$('rep').o
 $('robot').onclick=()=>{if(estado!=='juega')return;pista=Math.min(pista+1,L.sol.length+1);$('voz').textContent=pista<2?L.pi:pista-1<L.sol.length?'Draw on the dots!':'Draw on the dots!'};
 $('sigue').onclick=()=>nv+1<NIV.length?viaja(nv+1):verMundos();
 /* ---------- PANTALLAS ----------
-   portada > mundos > niveles de un mundo > juego. La partida a medias se conserva hasta cargar otro nivel. */
-const PANTALLAS=['portada','mundos','lista'],tapado=()=>[...PANTALLAS,'hola','privacidad'].some(i=>!$(i).hidden);
+   portada > mundos > niveles de un mundo > juego. Al ganar el último nivel que faltaba en un mundo sale la fiesta. La partida a medias se conserva hasta cargar otro nivel. */
+const PANTALLAS=['portada','mundos','lista','fiesta'],tapado=()=>[...PANTALLAS,'hola','privacidad'].some(i=>!$(i).hidden);
 function ver(id){for(const p of PANTALLAS)$(p).hidden=p!==id;$('fin').hidden=true}
 const aMedias=()=>L&&estado==='juega',pendiente=()=>Math.max(0,NIV.findIndex((_,i)=>!est(i)));
 const estrella=(e,al=1)=>`<svg width="30" height="29" viewBox="0 0 48 46" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" fill="${e===2?'#ffd23f':e?'#fff':'none'}" opacity="${al}"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg>`;
@@ -407,7 +422,20 @@ const ganados=m=>{const v=NIV.flatMap((n,i)=>n.m===m?[est(i)]:[]);return`<span c
 function verPortada(){cielo('portada',true);$('quien').textContent=nombre||'Name';ver('portada')}
 function verMundos(){cielo('mundos',false);const a=NIV[aMedias()?nv:pendiente()].m;
   $('planetas').replaceChildren(...MUNDOS.map((w,m)=>{const b=document.createElement('button');b.innerHTML=`<span>${w.n}</span>${ganados(m)}`;b.prepend(planeta(m));if(m===a)b.className='aqui';b.onclick=()=>verNiveles(m);return b}));ver('mundos')}
-function verNiveles(m){let a=aMedias()&&L.m===m?nv:NIV.findIndex((n,i)=>n.m===m&&!est(i));
+let porCelebrar=null; // mundo recién terminado; se guarda hasta que se ve la fiesta
+const faltaEn=m=>NIV.some((n,i)=>n.m===m&&!est(i));
+function celebra(){const m=porCelebrar;porCelebrar=null;const sig=[1,2,3,4].map(k=>(m+k)%5).find(faltaEn),todo=sig===undefined,v=NIV.flatMap((n,i)=>todo||n.m===m?[est(i)]:[]);
+  const [,txt,vuelo,bot,conf]=$('fiesta').children;cielo('fiesta',false);
+  $('fiT').textContent=todo?'You did it!':MUNDOS[m].n+' done!';txt.lastChild.textContent=nombre?`Great job, ${nombre}!`:'Great job!';txt.lastChild.insertAdjacentHTML('beforeend',`<span class="n">${estrella(2)}${v.filter(e=>e===2).length}/${v.length}</span>`);
+  vuelo.className=todo?'vuelo':'vuelo dos';vuelo.replaceChildren(...(todo?MUNDOS.map((_,k)=>planeta(k)):[planeta(m),planeta(sig)]));
+  const boton=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b};
+  bot.replaceChildren(boton('Worlds',verMundos,todo?'si':''),...(todo?[]:[boton('Next',()=>viaja(NIV.findIndex((n,i)=>n.m===sig&&!est(i))),'si')]));
+  conf.innerHTML=Array.from({length:36},(_,i)=>`<b style="left:${(i*37+11)%100}%;background:${CERAS[i%5]};animation-duration:${2.4+i%7*.35}s;animation-delay:${i%9*.18}s"></b>`).join('');
+  ver('fiesta');bot.lastChild.focus({preventScroll:true});
+  if(!todo){const o=estela().lastChild,c=document.createElement('canvas'),i=document.createElement('i');c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);i.append(c);vuelo.insertBefore(i,vuelo.firstChild);
+    const w=vuelo.clientWidth*.34,h=vuelo.clientHeight*.3,p=[-1,-.5,0,.5,.72].map((x,k)=>`translate(${x*w}px,${-h*(1-x*x)-(k===4?h*.1:0)}px) rotate(${[-50,-25,0,22,30][k]}deg) scale(${[.55,.9,1,.8,.6][k]})`);
+    i.style.transform=p[4];if(i.animate&&!quietud())i.animate(p.map(transform=>({transform})),{duration:2200,delay:500,fill:'backwards',easing:'ease-in-out'})}}
+function verNiveles(m){if(porCelebrar!==null)return celebra();let a=aMedias()&&L.m===m?nv:NIV.findIndex((n,i)=>n.m===m&&!est(i));
   $('lista').style.background=MUNDOS[m].c;
   $('lista').innerHTML=`<div class="t"><button id="cierra">Back</button><h2>${MUNDOS[m].n}</h2>${ganados(m)}</div><div class="g">${NIV.map((n,i)=>n.m===m?`<button data-i="${i}"${i===a?' class="aqui"':''}><b>${i+1}</b>${n.n}${estrella(est(i),est(i)?1:.3)}</button>`:'').join('')}</div>`;
   $('cierra').onclick=verMundos;$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;i===nv&&aMedias()?ver():viaja(i)});ver('lista')}
@@ -427,7 +455,7 @@ function planeta(m){if(PLANETAS[m])return PLANETAS[m];const k=80,cn=PLANETAS[m]=
   if(m===2){c.strokeStyle='#ffb3a0';c.lineWidth=.24;c.beginPath();c.ellipse(0,.1,2.120,.5,-.12,-.35,Math.PI+.35);c.stroke()}
   encera(cn,k,{f:.55,borde:.7,temblor:.6});return cn}
 // Transición al nivel i. La física espera a que el cohete salga de la pantalla.
-let viajando=false;
+let viajando=false;const quietud=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function estela(){const d=$('viaje').firstChild;if(d.firstChild)return d;
   const w=640,h=360,cn=document.createElement('canvas');cn.width=w;cn.height=h;const c=cn.getContext('2d',{willReadFrequently:true});sem=5;c.scale(40,40);
   CERAS.forEach((q,i)=>{c.fillStyle=q;c.fillRect(0,i*1.800,16,1.900);rayas(c,0,i*1.800,16,(i+1)*1.800,'#fff',.12,.5,.25)});for(let i=1;i<5;i++)trz(c,TINTA,.12,...Array.from({length:17},(_,x)=>[x,i*1.800+(az()-.5)*.12]));
@@ -436,7 +464,7 @@ function estela(){const d=$('viaje').firstChild;if(d.firstChild)return d;
   const f=document.createElement('canvas'),k=75;f.width=8*k;f.height=5.200*k;const g=f.getContext('2d',{willReadFrequently:true});g.setTransform(k,0,0,k,2.200*k,2.600*k);g.rotate(Math.PI/2);g.scale(1.650,1.650);
   for(const [a,b,q] of[[.42,1.100,'#ff5a4e'],[.26,.75,'#ffd23f']]){g.fillStyle=q;g.beginPath();g.moveTo(-a,-.25);g.quadraticCurveTo(0,b*2-.2,a,-.25);g.fill()}cohete(g,0,0,false,true);encera(f,k,{f:.6,borde:.7,temblor:.6});
   d.append(cn,f);return d}
-function viaja(i){if(viajando)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate)return carga(i);
+function viaja(i){if(viajando)return;if(quietud()||!Element.prototype.animate)return carga(i);
   viajando=true;const d=estela(),mueve=(a,b,ms,f)=>{d.style.transform=b;d.animate([{transform:a},{transform:b}],{duration:ms}).onfinish=f},sig=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
   $('viaje').hidden=false;mueve('translateX(-120%)','none',430,()=>sig(()=>{carga(i);sig(()=>mueve('none','translateX(90%)',330,()=>{$('viaje').hidden=true;viajando=false}))}))}
 // La primera vez que se juega se pide el nombre; después sigue lo que se iba a hacer
@@ -447,9 +475,9 @@ $('priv').onclick=()=>{$('privacidad').hidden=false;$('privacidad').scrollTop=0;
 function pide(){$('nombre').value=nombre||'';$('hola').hidden=false;$('nombre').focus()}
 // Botón Atrás de Android: sube una pantalla. Devuelve 0 si hay que salir de la app.
 window.atras=()=>{if(viajando)return 1;for(const i of['privacidad','hola'])if(!$(i).hidden){$(i).hidden=true;despues=null;return 1}
-  if(!$('portada').hidden)return 0;if(!$('mundos').hidden)verPortada();else if(!$('lista').hidden)verMundos();else verNiveles(L.m);return 1};
+  if(!$('portada').hidden)return 0;if(!$('mundos').hidden)verPortada();else if(!$('lista').hidden||!$('fiesta').hidden)verMundos();else verNiveles(L.m);return 1};
 $('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.trim().replace(/\s+/g,' ');try{localStorage.setItem('dino-nombre',nombre)}catch(_){}$('nombre').blur();$('hola').hidden=true;$('quien').textContent=nombre||'Name';const f=despues;despues=null;f?.()};
-function final(){estado='fin';$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':L.sol.length?`${L.sol.length} ${L.sol.length>1?'lines':'line'} for gold!`:'No lines for gold!';$('sigue').textContent=nv+1<NIV.length?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
+function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':L.sol.length?`${L.sol.length} ${L.sol.length>1?'lines':'line'} for gold!`:'No lines for gold!';$('sigue').textContent=nv+1<NIV.length?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
 function bucle(t){const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(tapado()){requestAnimationFrame(bucle);return}if(trazo&&ini&&!ini.tito&&ini.m<.3&&dedo!==null&&t-ini.t0>380&&libre(ini.p=arriba(ini.p)))trazo.roca=Math.min(1.050,.3+(t-ini.t0-380)/1400);if(estado!=='fin'&&!viajando){if(estado==='gana'){reloj+=dt;tWin+=dt;if(tWin>2.300)final()}else{acum+=dt;while(acum>=1/60&&estado==='juega'){acum-=1/60;paso()}}}pinta(dt);requestAnimationFrame(bucle)}
 /* Prueba automática: juego.probar(i) resuelve el nivel i con su propia pista */
 window.juego={n:NIV.length,trazos:()=>trazos,probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
