@@ -3,11 +3,11 @@ plugins { id 'com.android.application' }
 def almacen = System.getenv('KEYSTORE_FILE')
 
 android {
-    namespace 'io.github.mllagostera.dinoliftoff'
+    namespace 'com.vansid.dinoliftoff'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'io.github.mllagostera.dinoliftoff' // no se puede cambiar tras la primera subida a Play
+        applicationId 'com.vansid.dinoliftoff' // no se puede cambiar tras la primera subida a Play
         minSdk 24
         targetSdk 36
         versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())

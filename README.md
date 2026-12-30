@@ -34,12 +34,12 @@ GitHub prueba los niveles, compila el AAB firmado y, si `PLAY_ACTIVO` es `si`, l
 ## Puesta en marcha (una sola vez)
 
 1. **Clave de subida:** ejecuta `./herramientas/crear-clave.sh` en tu ordenador y guarda bien el archivo `.jks` y la contraseña.
-2. **Google Play Console:** crea la cuenta de desarrollador y la app «Dino Liftoff» (juego, gratis).
+2. **Google Play Console:** entra con la misma cuenta de desarrollador que Throwing Bambu y crea la app «Dino Liftoff» (juego, gratis).
 3. **Primera subida, a mano:** publica la etiqueta `v1.5`, descarga `aab-para-play` desde Actions y súbelo en Pruebas > Prueba interna.
 4. **Testers:** añade sus correos de Google y envíales el enlace de participación.
 5. **Subidas automáticas:** crea una cuenta de servicio con permiso para publicar en canales de prueba, guarda su JSON en el secreto `PLAY_SERVICE_ACCOUNT` y crea la variable `PLAY_ACTIVO` con el valor `si`. Si Play responde que la app aún es un borrador, pon la variable `PLAY_ESTADO` en `draft`.
 
-El identificador `io.github.mllagostera.dinoliftoff` no se puede cambiar después de la primera subida.
+El identificador es `com.vansid.dinoliftoff`, con el mismo prefijo que Throwing Bambu (`com.vansid.panda`). No se puede cambiar después de la primera subida.
 
 ## Privacidad
 

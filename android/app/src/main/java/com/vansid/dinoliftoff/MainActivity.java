@@ -1,4 +1,4 @@
-package io.github.mllagostera.dinoliftoff;
+package com.vansid.dinoliftoff;
 
 import android.app.Activity;
 import android.os.Build;
