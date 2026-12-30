@@ -33,18 +33,26 @@ Draw a line. Watch it become real. Help a little dino roll to its rocket!
 
 In Crayon Worlds, everything you draw turns into a real object. A line can be a bridge, a ramp or a slide. A circle is a rock that rolls. A stick can swing and give the dino a push. There is more than one way to solve each puzzle, so try your own idea!
 
-FIVE WORLDS, 50 LEVELS
+TEN WORLDS, 100 LEVELS
 • Dinos: hills, gaps and hot lava
 • Robots: hang your drawings from bolts
 • Space: low gravity and floating islands
 • Ninjas: get a big kick through the air
 • Jungle: hop with frogs, and do not wake the tiger!
 
+Win the first 50 levels to open a second universe, with trickier puzzles:
+• Ice: slippery hills and thin ice
+• Candy: bounce on wobbly jelly
+• Ocean: swim, ride the bubbles and keep away from the puffer fish
+• Volcano: friendly stones carry you over the lava
+• Magic: go in one door and come out of another
+
 MADE FOR YOUNG CHILDREN
 • Very short texts, for children who are starting to read
 • A friendly robot gives hints and shows where to draw
 • No timer and no lives: try as many times as you like
-• All the levels are open from the start
+• The first 50 levels are open from the start
+• Calm music, with a button to turn it off
 • Win a gold star by using just a few lines
 
 SAFE AND CALM
@@ -99,7 +107,7 @@ Categoría: juego. Correo: `vansidgg@gmail.com`.
 
 | Tema | Respuesta |
 |---|---|
-| Violencia | Solo leve y de dibujos animados: un ninja lanza al dino por el aire de una patada, y con la lava o el tigre se vuelve al inicio. Nadie sufre daños |
+| Violencia | Solo leve y de dibujos animados: un ninja lanza al dino por el aire de una patada, y con la lava, los erizos, el pez globo o el tigre se vuelve al inicio. Nadie sufre daños |
 | Sangre, miedo, sexo, lenguaje malsonante, drogas o juego de azar | No |
 | Interacción entre usuarios o contenido compartido | No |
 | Ubicación compartida | No |
@@ -117,5 +125,5 @@ Categoría: juego. Correo: `vansidgg@gmail.com`.
 Notas de la versión (máximo 500):
 
 ```
-First version! 50 puzzles in five crayon worlds.
+First version! 100 puzzles in ten crayon worlds.
 ```

@@ -91,8 +91,8 @@ const destacada = async () => {
   await p.screenshot({path: `${D}/destacada-1024x500.png`});
 };
 
-// [nivel, trazos dibujados, segundos de juego]
-const ESCENAS = JSON.parse(process.env.ESCENAS || 'null') || [[2, 1, 1.5], [12, 1, 1.5], [28, 2, 5], [30, 1, 2], [47, 1, 2]];
+// [nivel, trazos dibujados, segundos de juego]. Google admite 8 capturas como mucho por tipo de dispositivo
+const ESCENAS = JSON.parse(process.env.ESCENAS || 'null') || [[2, 1, 1.5], [12, 1, 1.5], [28, 2, 5], [30, 1, 2], [47, 1, 2], [60, 1, 1.5], [80, 1, 1.5], [90, 1, .6]];
 const capturas = async (carpeta, w, h, dpr) => {
   mkdirSync(`${D}/${carpeta}`, {recursive: true});
   const p = await abre(w, h, dpr);
