@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
         ajustes.setDomStorageEnabled(true); // guarda las estrellas
         ajustes.setTextZoom(100);
         ajustes.setSupportZoom(false);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // las teclas de volumen, siempre para la música
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         if (Build.VERSION.SDK_INT >= 33) {
@@ -73,7 +74,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    // pausa() para la música: web.onPause() no garantiza que se corte el sonido.
+    @Override protected void onPause() { web.evaluateJavascript("window.pausa&&pausa(true)", null); web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.pausa&&pausa(false)", null); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

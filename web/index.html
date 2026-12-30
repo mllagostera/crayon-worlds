@@ -79,6 +79,9 @@ header svg{width:32px;height:32px;flex:none}
 #portada{justify-items:start;padding:12px max(24px,6vw)}
 #portada h1{margin:0 0 2vh;font-size:min(19vh,11vw);line-height:.98;font-weight:800;letter-spacing:.01em;color:var(--paper);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
 #jugar{background:var(--hot);color:#2b0f22;font-weight:800;font-size:clamp(30px,8vh,56px);line-height:1;border-width:4px;padding:.38em 1.1em .28em;margin-bottom:2.5vh}
+#musica{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));min-width:60px;color:var(--ink)}
+#musica svg{display:block;width:34px;height:34px}
+#musica[aria-pressed=true] .no,#musica[aria-pressed=false] .si{display:none}
 #portada .f{display:flex;gap:10px;flex-wrap:wrap}
 #mundos,#lista{align-items:stretch;padding:0;grid-template-rows:auto 1fr}
 #mundos .t,#lista .t{display:flex;align-items:center;gap:18px;width:100%;padding:12px max(16px,5vw)}
@@ -112,7 +115,7 @@ header svg{width:32px;height:32px;flex:none}
 @media(max-width:560px){.g,#planetas{grid-template-columns:repeat(2,minmax(0,1fr))}.g{max-height:none}}
 </style>
 <div id="fin" class="capa" hidden><div role="dialog" aria-labelledby="ft"><svg id="est" width="96" height="92" viewBox="0 0 48 46" stroke="#3a1d3f" stroke-width="2.6" stroke-linejoin="round"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg><h2 id="ft">You win!</h2><p id="fp"></p><div class="f"><button id="rep">Again</button><button id="sigue">Next</button></div></div></div>
-<div id="portada" class="capa" hidden><canvas></canvas><div><h1>Crayon<br>Worlds</h1><button id="jugar">Play</button><div class="f"><button id="aMundos">Worlds</button><button id="quien" aria-label="Change your name"></button><button id="priv">Privacy</button></div></div></div>
+<div id="portada" class="capa" hidden><canvas></canvas><div><h1>Crayon<br>Worlds</h1><button id="jugar">Play</button><div class="f"><button id="aMundos">Worlds</button><button id="quien" aria-label="Change your name"></button><button id="priv">Privacy</button></div></div><button id="musica" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v8h6l8 7V6l-8 7z" fill="#ffd23f"/><path class="si" d="M23 12q4 5 0 10M27 8q8 9 0 18"/><path class="no" stroke="#c8281e" d="M23 13l8 8M31 13l-8 8"/></svg></button></div>
 <div id="mundos" class="capa" hidden><canvas></canvas><div class="t"><button id="aPortada">Back</button><h2>Worlds</h2></div><div id="planetas"></div></div>
 <div id="lista" class="capa" hidden></div>
 <div id="fiesta" class="capa" role="dialog" aria-labelledby="fiT" hidden><canvas></canvas><div><h2 id="fiT"></h2><p></p></div><div class="vuelo"></div><div class="f"></div><div id="confeti"></div></div>
@@ -461,6 +464,18 @@ function planeta(m){if(PLANETAS[m])return PLANETAS[m];const k=80,cn=PLANETAS[m]=
   ov(c,0,0,r+.07,r+.07,TINTA);ov(c,0,0,r,r,p.t);c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();rayas(c,-r,-r,r,r,p.r,.2,.5,.8);for(const [x,v,q] of[[-.7,.3,.32],[.6,-.2,.24],[.35,.95,.3]])ov(c,x,v,q,q*.7,p.r);c.strokeStyle=p.b;c.lineWidth=.62;c.beginPath();c.arc(0,0,r,Math.PI*1.12,Math.PI*1.88);c.stroke();c.restore();
   if(m===2){c.strokeStyle='#ffb3a0';c.lineWidth=.24;c.beginPath();c.ellipse(0,.1,2.120,.5,-.12,-.35,Math.PI+.35);c.stroke()}
   encera(cn,k,{f:.55,borde:.7,temblor:.6});return cn}
+// Música: empieza con el primer toque y se repite sin corte. En Android, musica.js trae el audio en base64.
+let mudo=false,fuera=false,son=null;try{mudo=localStorage.getItem('dino-musica')==='0'}catch(_){}
+function suena(){const on=!mudo&&!fuera&&!document.hidden;$('musica').setAttribute('aria-pressed',!mudo);
+  if(son)return void(on?son.resume():son.suspend());
+  if(!on||!window.AudioContext)return;son=new AudioContext();const s=document.createElement('script');s.src='musica.js';
+  s.onload=()=>{const t=atob(window.MUSICA),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);window.MUSICA=null;
+    son.decodeAudioData(b.buffer,a=>{const f=son.createBufferSource(),v=son.createGain();f.buffer=a;f.loop=true;v.gain.setValueAtTime(0,son.currentTime);v.gain.linearRampToValueAtTime(.45,son.currentTime+2);f.connect(v);v.connect(son.destination);f.start();son.lista=a.duration},()=>{})};
+  document.head.append(s)}
+window.pausa=v=>{fuera=v;if(son)suena()}; // la llama Android al salir y al volver
+document.addEventListener('visibilitychange',()=>{if(son)suena()});
+for(const e of['click','pointerup','keydown'])addEventListener(e,()=>{if(!mudo&&(!son||son.state!=='running'))suena()});
+$('musica').onclick=()=>{mudo=!mudo;try{localStorage.setItem('dino-musica',mudo?'0':'1')}catch(_){}suena()};$('musica').setAttribute('aria-pressed',!mudo);
 // Transición al nivel i. La física espera a que el cohete salga de la pantalla.
 let viajando=false;const quietud=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function estela(){const d=$('viaje').firstChild;if(d.firstChild)return d;
@@ -487,7 +502,7 @@ $('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.tr
 function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':L.sol.length?`${L.sol.length} ${L.sol.length>1?'lines':'line'} for gold!`:'No lines for gold!';$('sigue').textContent=nv+1<NIV.length?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
 function bucle(t){const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(tapado()){requestAnimationFrame(bucle);return}if(trazo&&ini&&!ini.tito&&ini.m<.3&&dedo!==null&&t-ini.t0>380&&libre(ini.p=arriba(ini.p)))trazo.roca=Math.min(1.050,.3+(t-ini.t0-380)/1400);if(estado!=='fin'&&!viajando){if(estado==='gana'){reloj+=dt;tWin+=dt;if(tWin>2.300)final()}else{acum+=dt;while(acum>=1/60&&estado==='juega'){acum-=1/60;paso()}}}pinta(dt);requestAnimationFrame(bucle)}
 /* Prueba automática: juego.probar(i) resuelve el nivel i con su propia pista */
-window.juego={n:NIV.length,trazos:()=>trazos,probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
+window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
   for(const s of sol){trazo={p:[],l:0};const dx=(Math.random()-.5)*ruido,dy=-Math.random()*ruido;for(let k=1;k<s.length;k++)for(let j=k>1?1:0;j<=12;j++)anade([s[k-1][0]+(s[k][0]-s[k-1][0])*j/12+dx,s[k-1][1]+(s[k][1]-s[k-1][1])*j/12+dy]);const t=trazo;trazo=null;crea(t.p,color);corre(L.rueda?.5:1.200)}
   let q=0;for(;q<100&&estado==='juega';q++)corre(.3);window.juego.ultimo=objs.at(-1);return{nivel:i+1,gana:estado==='gana',seg:+(q*.3).toFixed(1),caidas:fallos,x:+tito.getPosition().x.toFixed(1)}},carga,nada(i){carga(i);for(let k=0;k<1500&&estado==='juega';k++)paso();return estado==='gana'?'SE GANA SOLO':'ok '+fallos},forma(p){carga(0);crea(p,color);const o=objs[0];return!o?'nada':o.circulo?'redondo':o.cer?'relleno':'linea'}};
 function arranca(d){mide();if(NIV[d?.nv])carga(d.nv);else verPortada();setTimeout(estela,400);addEventListener('resize',mide);document.fonts?.ready.then(mide);requestAnimationFrame(bucle)}

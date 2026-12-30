@@ -48,10 +48,12 @@ El identificador es `com.vansid.crayonworlds`, con el mismo prefijo que Throwing
 
 ## Privacidad
 
-La primera vez, el juego pide un nombre (opcional). Se guarda en el dispositivo junto a las estrellas y el juego no lo envía a ningún servidor. La copia de seguridad de Android, si está activada, puede incluirlo en la cuenta de Google del usuario.
+La primera vez, el juego pide un nombre (opcional). Se guarda en el dispositivo junto a las estrellas y la opción de música, y el juego no lo envía a ningún servidor. La copia de seguridad de Android, si está activada, puede incluirlo en la cuenta de Google del usuario.
 
 Política completa, en inglés, para la ficha de Google Play: [`docs/PRIVACY.md`](docs/PRIVACY.md). El botón «Privacy» de la portada muestra ese mismo texto: `npm run preparar` lo copia. Si cambia lo que guarda el juego, actualízala junto con su fecha.
 
 ## Licencias de terceros
 
 Planck.js (MIT) y la tipografía Grandstander (SIL OFL 1.1).
+
+Música: «Cute Tune», de Aureolus_Omicron ([4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks), CC0). `web/musica.ogg` es un bucle exacto, en mono y con menos volumen; al recodificarlo, conserva sus 3 023 981 muestras o se notará el corte.

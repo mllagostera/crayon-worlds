@@ -41,6 +41,8 @@ s = s.slice(0, i) + relleno + transformSync(s.slice(i, j), {target: 'chrome64', 
 const fuera = s.match(/https?:\/\/[^"' )]+/g);
 if (fuera) throw new Error('Quedan direcciones externas: ' + fuera.join(', '));
 writeFileSync(`${DEST}/index.html`, s);
+// En file:// no se puede leer un .ogg desde JavaScript: va en base64 dentro de un script
+writeFileSync(`${DEST}/musica.js`, `window.MUSICA='${readFileSync('web/musica.ogg').toString('base64')}'`);
 copyFileSync('node_modules/planck/dist/planck.min.js', `${DEST}/planck.min.js`);
 copyFileSync('node_modules/planck/LICENSE.txt', `${DEST}/planck-LICENSE.txt`);
 copyFileSync('node_modules/@fontsource/grandstander/LICENSE', `${DEST}/font-LICENSE.txt`);
