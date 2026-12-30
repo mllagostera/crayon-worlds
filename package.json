@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "preparar": "node herramientas/preparar.mjs",
-    "probar": "node pruebas/nombre.mjs && node pruebas/privacidad.mjs && node pruebas/musica.mjs && node pruebas/pantallas.mjs && node pruebas/niveles.mjs && node pruebas/torcidos.mjs && node pruebas/ayudas.mjs && node pruebas/salud.mjs"
+    "probar": "node pruebas/play.mjs && node pruebas/nombre.mjs && node pruebas/privacidad.mjs && node pruebas/musica.mjs && node pruebas/pantallas.mjs && node pruebas/niveles.mjs && node pruebas/torcidos.mjs && node pruebas/ayudas.mjs && node pruebas/salud.mjs"
   },
   "devDependencies": {
     "@fontsource/grandstander": "6.0.1",

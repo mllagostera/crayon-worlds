@@ -1,0 +1,47 @@
+// Comprueba el envío de la ficha contra una API de Google Play simulada. No usa la red.
+import assert from 'node:assert/strict';
+import {createHash, createVerify, generateKeyPairSync} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {sincroniza, textos} from '../herramientas/play.mjs';
+
+const {privateKey, publicKey} = generateKeyPairSync('rsa', {modulusLength: 2048});
+const cuenta = {client_email: 'prueba@example.com', private_key: privateKey.export({type: 'pkcs8', format: 'pem'})};
+const ficha = textos(), fotos = {icon: ['docs/ficha/icono-512.png'], phoneScreenshots: ['docs/ficha/destacada-1024x500.png', 'docs/ficha/icono-512.png']};
+const sha = f => createHash('sha256').update(readFileSync(f)).digest('hex');
+
+async function envia({publica, remoto = {}, falla} = {}) {
+  const visto = [], subidas = [];
+  const pide = async (url, {method, body}) => {
+    const u = new URL(url), r = (o, status = 200) => new Response(o === undefined ? null : JSON.stringify(o), {status});
+    if (u.host === 'oauth2.googleapis.com') {
+      const [a, b, c] = body.get('assertion').split('.');
+      assert(createVerify('RSA-SHA256').update(`${a}.${b}`).verify(publicKey, c, 'base64url'), 'firma');
+      return r({access_token: 'x'});
+    }
+    const p = u.pathname.replace(/^(\/upload)?\/androidpublisher\/v3\/applications\/com\.vansid\.crayonworlds\/edits/, '$1');
+    visto.push(`${method} ${p}`);
+    if (falla && p.includes(falla)) return r({error: 'no'}, 403);
+    if (p === '') return r({id: '7'});
+    if (p.endsWith(':commit')) assert.equal(u.searchParams.get('changesInReviewBehavior'), 'ERROR_IF_IN_REVIEW');
+    if (p.startsWith('/upload')) subidas.push(createHash('sha256').update(body).digest('hex'));
+    if (method === 'GET') { const t = p.split('/').pop(), o = t === 'en-US' ? remoto.ficha : remoto[t] && {images: remoto[t]}; return o ? r(o) : r({}, 404); }
+    if (method === 'DELETE') return new Response(null, {status: 204});
+    return r({});
+  };
+  let error; const cambios = await sincroniza({cuenta, ficha, fotos, publica, pide, di() {}}).catch(e => { error = e; });
+  return {visto, subidas, cambios, error, fin: visto.at(-1), publicado: visto.some(v => v.endsWith(':commit'))};
+}
+
+let r = await envia();
+assert.equal(r.cambios, 3); assert(!r.publicado, 'el ensayo no publica'); assert(r.visto.includes('POST /7:validate')); assert.equal(r.fin, 'DELETE /7');
+r = await envia({publica: true});
+assert.equal(r.fin, 'POST /7:commit'); assert.deepEqual(r.subidas, [...fotos.icon, ...fotos.phoneScreenshots].map(sha), 'orden de las imágenes');
+const igual = {ficha, icon: fotos.icon.map(f => ({sha256: sha(f)})), phoneScreenshots: fotos.phoneScreenshots.map(f => ({sha256: sha(f)}))};
+r = await envia({publica: true, remoto: igual});
+assert.equal(r.cambios, 0); assert(!r.publicado, 'sin cambios no publica'); assert.equal(r.fin, 'DELETE /7');
+r = await envia({publica: true, remoto: {...igual, icon: [{sha256: 'viejo'}]}});
+assert.equal(r.cambios, 1); assert(r.visto.includes('DELETE /7/listings/en-US/icon')); assert(r.publicado);
+r = await envia({publica: true, falla: ':validate'});
+assert.match(r.error.message, /403/); assert(!r.publicado); assert.equal(r.fin, 'DELETE /7');
+assert.throws(() => textos(readFileSync('docs/PLAY_STORE.md', 'utf8').replace(ficha.shortDescription, 'x'.repeat(81))), /81 caracteres/);
+console.log('Ficha de Google Play: textos dentro del límite y envío correcto (API simulada)');

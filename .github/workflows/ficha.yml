@@ -1,0 +1,36 @@
+name: Ficha de Google Play
+
+# Se lanza a mano desde Actions. Por defecto es un ensayo que no publica nada.
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Enviar los cambios a Google Play (sin marcar, solo ensayo)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: ficha-play
+
+jobs:
+  ficha:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04 # Playwright 1.56 no admite Ubuntu 26.04 (ubuntu-latest)
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run preparar
+      - run: node herramientas/ficha.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: imagenes-de-la-ficha, path: docs/ficha}
+      - name: Enviar o ensayar
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          MODO: ${{ inputs.publicar && 'publicar' || '' }}
+        run: node herramientas/play.mjs $MODO
