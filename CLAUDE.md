@@ -34,7 +34,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - Pantallas: `#portada` > `#mundos` > `#lista` (niveles de un mundo) > juego. `ver(id)` cambia de una a otra y `window.atras()` atiende el botón Atrás de Android. Todos los niveles están abiertos; la clase `aqui` marca el siguiente.
 - `viaja(i)` carga el nivel `i` con la transición del cohete (1 s como mucho, sin contar la carga); con movimiento reducido llama a `carga(i)` sin más. Úsala al entrar en un nivel, no al reintentarlo.
 - `celebra()` muestra `#fiesta` al ganar el último nivel que faltaba en un mundo (o en el juego), en cualquier orden. Sale una vez: cuando el mundo pasa a estar completo.
-- Música: `web/musica.ogg` (CC0, bucle exacto). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada (`dino-musica`) y Android la para con `window.pausa(true)`.
+- Música: `web/musica.ogg` (CC0; el bucle va de `loopStart` a `loopEnd`). `preparar` la convierte en `musica.js`; abriendo `web/index.html` directamente no suena. Arranca con el primer toque, se silencia en la portada (`dino-musica`) y Android la para con `window.pausa(true)`.
 - `encera()` aplica la textura de cera a fondos y sprites.
 - `window.juego` es la API de pruebas: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` es la posición, no el `id`.
 

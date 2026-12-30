@@ -22,7 +22,8 @@ try {
   await pag.click('#listo'); // sin nombre. No lo guardes con addInitScript: Chromium pierde a veces lo escrito después
   await espera(pag, 'running');
   await pag.waitForFunction(() => juego.musica().dura > 0, null, {timeout: 10000});
-  assert(Math.abs(await pag.evaluate(() => juego.musica().dura) - 3023981 / 44100) < .001, 'El bucle conserva su duración exacta');
+  const dura = await pag.evaluate(() => juego.musica().dura);
+  assert(dura > .15 + 3023981 / 44100, `El audio cubre el bucle entero (dura ${dura} s)`);
 
   await pag.evaluate(() => pausa(true));
   await espera(pag, 'suspended');

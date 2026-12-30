@@ -465,12 +465,13 @@ function planeta(m){if(PLANETAS[m])return PLANETAS[m];const k=80,cn=PLANETAS[m]=
   if(m===2){c.strokeStyle='#ffb3a0';c.lineWidth=.24;c.beginPath();c.ellipse(0,.1,2.120,.5,-.12,-.35,Math.PI+.35);c.stroke()}
   encera(cn,k,{f:.55,borde:.7,temblor:.6});return cn}
 // Música: empieza con el primer toque y se repite sin corte. En Android, musica.js trae el audio en base64.
+// Al audio le sobra un poco por cada lado: así el bucle no depende de cómo recorte el decodificador de cada móvil.
 let mudo=false,fuera=false,son=null;try{mudo=localStorage.getItem('dino-musica')==='0'}catch(_){}
 function suena(){const on=!mudo&&!fuera&&!document.hidden;$('musica').setAttribute('aria-pressed',!mudo);
   if(son)return void(on?son.resume():son.suspend());
   if(!on||!window.AudioContext)return;son=new AudioContext();const s=document.createElement('script');s.src='musica.js';
   s.onload=()=>{const t=atob(window.MUSICA),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);window.MUSICA=null;
-    son.decodeAudioData(b.buffer,a=>{const f=son.createBufferSource(),v=son.createGain();f.buffer=a;f.loop=true;v.gain.setValueAtTime(0,son.currentTime);v.gain.linearRampToValueAtTime(.45,son.currentTime+2);f.connect(v);v.connect(son.destination);f.start();son.lista=a.duration},()=>{})};
+    son.decodeAudioData(b.buffer,a=>{const f=son.createBufferSource(),v=son.createGain();f.buffer=a;f.loop=true;f.loopStart=.1;f.loopEnd=.1+3023981/44100;v.gain.setValueAtTime(0,son.currentTime);v.gain.linearRampToValueAtTime(.45,son.currentTime+2);f.connect(v);v.connect(son.destination);f.start(0,.1);son.lista=a.duration},()=>{})};
   document.head.append(s)}
 window.pausa=v=>{fuera=v;if(son)suena()}; // la llama Android al salir y al volver
 document.addEventListener('visibilitychange',()=>{if(son)suena()});

@@ -56,4 +56,4 @@ Política completa, en inglés, para la ficha de Google Play: [`docs/PRIVACY.md`
 
 Planck.js (MIT) y la tipografía Grandstander (SIL OFL 1.1).
 
-Música: «Cute Tune», de Aureolus_Omicron ([4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks), CC0). `web/musica.ogg` es un bucle exacto, en mono y con menos volumen; al recodificarlo, conserva sus 3 023 981 muestras o se notará el corte.
+Música: «Cute Tune», de Aureolus_Omicron ([4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks), CC0). `web/musica.ogg` está en mono, con menos volumen y con 0,2 s de más al principio y 0,3 s al final. El bucle dura 3 023 981 muestras a 44,1 kHz; si cambias la música, cambia también `loopStart` y `loopEnd`.
