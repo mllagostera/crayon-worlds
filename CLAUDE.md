@@ -1,4 +1,4 @@
-# Dino Liftoff: contexto para Claude Code
+# Crayon Worlds: contexto para Claude Code
 
 Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido por Google Play. El repositorio es público: no escribas en él datos personales. Comunicación con el mantenedor: español de España.
 

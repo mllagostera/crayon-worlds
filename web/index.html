@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dino Liftoff</title>
+<title>Crayon Worlds</title>
 <meta name="claude:search" content="Touch physics puzzle game: draw with crayons and your lines become real objects that help a dinosaur in a helmet reach its rocket. It has 50 levels in five worlds (dinosaurs, robots, space, ninjas and a jungle with frogs, tigers and elephants) and hints from a robot. Looks like a child's crayon drawing. A drawing and physics puzzle for kids aged 6 to 8.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
 <style>
@@ -371,7 +371,7 @@ $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=$('rep').o
 $('robot').onclick=()=>{if(estado!=='juega')return;pista=Math.min(pista+1,L.sol.length+1);$('voz').textContent=pista<2?L.pi:pista-1<L.sol.length?'Draw on the dots!':'Draw on the dots!'};
 $('sigue').onclick=()=>nv+1<NIV.length?carga(nv+1):menu();
 function menu(){const e=i=>`<svg width="30" height="29" viewBox="0 0 48 46" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" fill="${est(i)===2?'#ffd23f':est(i)?'#fff':'none'}" opacity="${est(i)?1:.3}"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg>`;
-  $('lista').innerHTML=`<div class="t"><h2>Dino Liftoff</h2><button id="quien" aria-label="Change your name"></button><button id="cierra">Back</button></div>`+MUNDOS.map((m,k)=>`<div style="background:${m.c}"><h3>${m.n}</h3><div class="g">${NIV.map((n,i)=>n.m===k?`<button data-i="${i}"><b>${i+1}</b>${n.n}${e(i)}</button>`:'').join('')}</div></div>`).join('');
+  $('lista').innerHTML=`<div class="t"><h2>Crayon Worlds</h2><button id="quien" aria-label="Change your name"></button><button id="cierra">Back</button></div>`+MUNDOS.map((m,k)=>`<div style="background:${m.c}"><h3>${m.n}</h3><div class="g">${NIV.map((n,i)=>n.m===k?`<button data-i="${i}"><b>${i+1}</b>${n.n}${e(i)}</button>`:'').join('')}</div></div>`).join('');
   $('fin').hidden=true;$('lista').hidden=false;$('quien').textContent=nombre||'Name';$('quien').onclick=pide;$('cierra').onclick=()=>estado==='juega'?$('lista').hidden=true:carga(nv);$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>carga(+b.dataset.i))}
 $('mapa').onclick=menu;
 function pide(){$('nombre').value=nombre||'';$('hola').hidden=false;$('nombre').focus()}

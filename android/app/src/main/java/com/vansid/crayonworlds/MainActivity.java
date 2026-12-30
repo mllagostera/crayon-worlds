@@ -1,4 +1,4 @@
-package com.vansid.dinoliftoff;
+package com.vansid.crayonworlds;
 
 import android.app.Activity;
 import android.os.Build;
