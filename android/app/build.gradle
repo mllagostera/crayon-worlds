@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+def almacen = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.mllagostera.dinoliftoff'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.mllagostera.dinoliftoff' // no se puede cambiar tras la primera subida a Play
+        minSdk 24
+        targetSdk 36
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName System.getenv('VERSION_NAME') ?: '1.5-dev'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        if (almacen) subida {
+            storeFile file(almacen)
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'subida'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release { if (almacen) signingConfig signingConfigs.subida }
+    }
+}

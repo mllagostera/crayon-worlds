@@ -1,0 +1,48 @@
+# Dino Liftoff: contexto para Claude Code
+
+Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido por Google Play. El repositorio es público: no escribas en él datos personales. Comunicación con el mantenedor: español de España.
+
+## Reglas del producto
+
+- Textos del juego en inglés, muy cortos (unas 4 palabras) y en mayúsculas (lo hace el CSS).
+- 100 % offline: sin permiso de internet, sin anuncios, sin analítica, sin recursos externos en Android.
+- Se resuelve dibujando. No se puede empujar al dino con el dedo: se probó y se descartó.
+- El nombre del jugador se pide la primera vez (`#hola`), es opcional y solo se guarda en `localStorage` (`dino-nombre`). Se cambia desde el menú. Muéstralo siempre con `textContent`.
+- Estética de cera infantil con trazos gruesos. Nada debe tapar la zona de juego.
+- Personajes y gráficos propios: no copiar nombre, niveles ni arte de Crayon Physics Deluxe.
+
+## Estado
+
+- 50 niveles, 5 mundos (`MUNDOS`): Dinos, Robots, Space, Ninjas, Jungle; 10 por mundo.
+- La compilación de Gradle (APK y AAB firmado) está comprobada.
+- Pendiente: crear la clave de subida y dar de alta la app en Play. Pasos en README.md.
+
+## Comandos
+
+- `npm install && npx playwright install chromium`
+- `npm run preparar`: genera los assets de Android desde `web/index.html`.
+- `npm run probar`: obligatorio tras tocar niveles, física o el nombre (ejecuta antes `preparar`).
+- `cd android && ./gradlew assembleDebug`
+
+## Cómo funciona `web/index.html`
+
+- Física: Planck 1.0.0. Mundo de 16 x 10 unidades con **y hacia abajo**. La cabecera tapa y < 0,65.
+- Nivel en `NIV`: `id` (único y permanente; las estrellas se guardan por `id`), `m` mundo, `n` nombre, `di` instrucción, `pi` pista, `rueda:1` si el dino empieza en cuesta y lo reintenta solo, `tito` posición inicial del dino, `meta` base del cohete, `g` gravedad (10 por defecto, 4 en Space), `lava` [x1,x2,y], `bolt` tornillos fijos, `s` personajes, `suelo` polígonos, `sol` solución de referencia (también es la pista visual).
+- Personajes en `s`: `['ninja'|'rana',x,y,vx,vy]` lanzan; `['elefante',x,y,largo,fuerza]` sopla; `['tigre',x,y]` devuelve al inicio.
+- `G(...)` crea suelo hasta abajo, `I(x1,x2,y)` una isla y `circ(x,y,r)` una roca. Largo máximo de un trazo: `MAXL` (7,7).
+- `encera()` aplica la textura de cera a fondos y sprites.
+- `window.juego` es la API de pruebas: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` es la posición, no el `id`.
+
+## Lecciones de física (no deshacer)
+
+- El trazo se dibuja grueso (`GR`), pero es físicamente fino (`GF`). Con grosor real, la bola no sube las rampas.
+- El dino rueda sobre una `Chain` continua del trazo; el resto del mundo choca con los segmentos. Sin eso tropieza en las juntas.
+- `asienta()` pega las puntas de la línea al suelo; las líneas con dos apoyos pesan mucho más.
+- `impulso()` conserva la energía al cambiar de pendiente, solo si ya iba rodando.
+- Valles redondeados al pie de las colinas: un ángulo brusco frena a la bola.
+
+## Al crear niveles
+
+1. Comprueba `probar(i)`, varias veces `probar(i, .3)` (trazos torcidos; objetivo: 90 % o más) y que `nada(i)` empiece por `ok`.
+2. Haz una captura a 859x395 (móvil) y a 1280x800 (tablet).
+3. No subas claves, `.jks` ni cuentas de servicio al repositorio.

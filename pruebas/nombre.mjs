@@ -1,0 +1,44 @@
+// Comprueba que el nombre se pide solo la primera vez, se guarda, se muestra como texto y se puede cambiar o dejar vacío.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const url = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href;
+const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
+const abre = async () => {
+  const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true})).newPage();
+  pag.on('pageerror', e => { throw e; });
+  await pag.goto(url);
+  await pag.waitForFunction(() => window.juego);
+  return pag;
+};
+try {
+  const pag = await abre();
+  assert(await pag.isVisible('#hola'), 'La primera vez se pide el nombre');
+  await pag.fill('#nombre', '  <b>Leo</b>');
+  await pag.press('#nombre', 'Enter');
+  assert(await pag.isHidden('#hola'), 'Al aceptar se cierra');
+  await pag.reload();
+  await pag.waitForFunction(() => window.juego);
+  assert(await pag.isHidden('#hola'), 'No se vuelve a pedir');
+  await pag.click('#mapa');
+  assert.equal(await pag.textContent('#quien'), '<b>Leo</b>', 'El nombre se muestra como texto, no como HTML');
+  await pag.click('#quien');
+  await pag.fill('#nombre', 'Ana');
+  await pag.click('#listo');
+  assert.equal(await pag.textContent('#quien'), 'Ana', 'Se cambia desde el menú');
+  await pag.click('#cierra');
+  assert((await pag.evaluate(() => juego.probar(0))).gana);
+  await pag.waitForSelector('#fin:not([hidden])');
+  assert.equal(await pag.textContent('#ft'), 'You win, Ana!');
+
+  const otra = await abre();
+  await otra.click('#listo');
+  await otra.reload();
+  await otra.waitForFunction(() => window.juego);
+  assert(await otra.isHidden('#hola'), 'Dejarlo vacío también cuenta como contestado');
+  console.log('Nombre correcto');
+} finally {
+  await nav.close();
+}

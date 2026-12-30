@@ -1,0 +1,50 @@
+# Dino Liftoff
+
+Juego de puzles con física para niños: se dibuja con ceras y los trazos se vuelven objetos reales. 50 niveles en 5 mundos, sin conexión y sin anuncios.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `web/index.html` | El juego completo. Los niveles están en `NIV` |
+| `herramientas/preparar.mjs` | Genera la versión offline para Android |
+| `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
+| `pruebas/niveles.mjs` | Resuelve cada nivel con su pista y comprueba que no se gane sin dibujar |
+| `android/` | App Android (un WebView sin permiso de internet) |
+
+## Desarrollo
+
+```bash
+npm install
+npx playwright install chromium
+npm run preparar && npm run probar
+cd android && ./gradlew assembleDebug   # necesita el SDK de Android
+```
+
+Al añadir un nivel, dale un `id` nuevo y no cambies los existentes: las estrellas se guardan por `id`.
+
+## Publicar una versión
+
+```bash
+git tag v1.6 && git push origin v1.6
+```
+
+GitHub prueba los niveles, compila el AAB firmado y, si `PLAY_ACTIVO` es `si`, lo sube a la prueba interna.
+
+## Puesta en marcha (una sola vez)
+
+1. **Clave de subida:** ejecuta `./herramientas/crear-clave.sh` en tu ordenador y guarda bien el archivo `.jks` y la contraseña.
+2. **Google Play Console:** crea la cuenta de desarrollador y la app «Dino Liftoff» (juego, gratis).
+3. **Primera subida, a mano:** publica la etiqueta `v1.5`, descarga `aab-para-play` desde Actions y súbelo en Pruebas > Prueba interna.
+4. **Testers:** añade sus correos de Google y envíales el enlace de participación.
+5. **Subidas automáticas:** crea una cuenta de servicio con permiso para publicar en canales de prueba, guarda su JSON en el secreto `PLAY_SERVICE_ACCOUNT` y crea la variable `PLAY_ACTIVO` con el valor `si`. Si Play responde que la app aún es un borrador, pon la variable `PLAY_ESTADO` en `draft`.
+
+El identificador `io.github.mllagostera.dinoliftoff` no se puede cambiar después de la primera subida.
+
+## Privacidad
+
+La primera vez, el juego pide un nombre (opcional). Se guarda en el dispositivo junto a las estrellas y el juego no lo envía a ningún servidor. La copia de seguridad de Android, si está activada, puede incluirlo en la cuenta de Google del usuario.
+
+## Licencias de terceros
+
+Planck.js (MIT) y la tipografía Grandstander (SIL OFL 1.1).

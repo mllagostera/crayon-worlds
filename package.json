@@ -1,0 +1,15 @@
+{
+  "name": "dino-liftoff",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparar": "node herramientas/preparar.mjs",
+    "probar": "node pruebas/nombre.mjs && node pruebas/niveles.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/grandstander": "6.0.1",
+    "esbuild": "0.25.0",
+    "planck": "1.0.0",
+    "playwright": "1.56.0"
+  }
+}
