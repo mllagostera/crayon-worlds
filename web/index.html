@@ -29,7 +29,7 @@ header svg{width:32px;height:32px;flex:none}
 #ceras button[aria-pressed=true]{margin-left:-2px}
 #ceras svg{width:70px;height:40px;display:block}
 #deshacer.mira{background:var(--hot)}
-@media(max-width:800px){header{gap:6px}header button{min-width:52px;padding-inline:6px}#voz{padding-inline:14px}} /* que quepa en una fila */
+@media(max-width:800px){header{gap:6px}header button{min-width:52px;padding-inline:6px}#voz{padding-inline:14px}} /* must fit on one row */
 @media(max-width:620px){#voz{order:9}header{justify-content:space-between}}
 </style>
 <canvas id="lienzo" aria-label="Play area: draw with your finger"></canvas>
@@ -58,7 +58,7 @@ header svg{width:32px;height:32px;flex:none}
 #nombre{flex:1;font:inherit;font-size:26px;font-weight:800;text-align:center;text-transform:uppercase;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:17px 22px 18px 21px;padding:6px 10px;-webkit-user-select:text;user-select:text}
 #nombre:focus{outline:4px solid #8fe3dc}
 #listo{background:var(--hot);color:#2b0f22;font-weight:800;font-size:22px;padding-inline:24px}
-/* En un móvil apaisado el teclado tapa más de media pantalla: todo en una fila, arriba */
+/* On a phone held sideways the keyboard covers more than half the screen: everything on one row, at the top */
 @media(max-height:520px) and (min-width:561px){
 #hola{padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
 #hola form{display:flex;align-items:center;gap:14px;width:min(820px,100%);padding:8px 14px}
@@ -71,16 +71,16 @@ header svg{width:32px;height:32px;flex:none}
 #privacidad h2{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800}
 #politica{text-transform:none;max-width:760px;margin:0 auto;padding:16px max(16px,5vw) 32px;overflow-wrap:anywhere}
 #politica h3{margin:22px 0 6px;font-size:22px;font-weight:800}
-/* Transición: un cohete cruza la pantalla y su estela tapa la carga del nivel */
+/* Transition: a rocket crosses the screen and its trail hides the level loading */
 #viaje{position:fixed;inset:0;overflow:hidden}
 #viaje div{position:absolute;top:-4%;left:-15%;width:130%;height:108%;transform:translateX(-120%);will-change:transform}
-/* Paso al otro universo: un remolino de ceras se traga la pantalla */
+/* Going to the other universe: a crayon swirl swallows the screen */
 #agujero{position:fixed;inset:0;overflow:hidden;pointer-events:auto}
 #agujero canvas{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;will-change:transform}
 #agujero canvas+canvas{border-radius:0;width:300px;height:195px;margin:-97px -150px}
 #viaje canvas{position:absolute;top:0;right:auto;bottom:auto;left:0}
 #viaje canvas+canvas{left:91%;top:18%;width:auto;height:64%}
-/* Portada > mundos > niveles */
+/* Title > worlds > levels */
 #portada,#mundos,#fiesta{background:#2a1446}
 #portada>div,#mundos>div,#fiesta>div{position:relative}
 #portada{justify-items:start;padding:12px max(24px,6vw)}
@@ -103,7 +103,7 @@ header svg{width:32px;height:32px;flex:none}
 .n{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px 20px 15px 21px;padding:4px 12px 2px;font-size:clamp(18px,2vw,26px)}
 .n svg{width:1.1em;height:1.1em}
 .aqui .n,#lista .aqui{background:var(--hot);color:#2b0f22}
-/* Fin de un mundo, o del juego */
+/* End of a world, or of the game */
 #fiesta{grid-template-rows:auto minmax(0,1fr) auto;padding:max(12px,3vh) 16px;text-align:center;color:var(--paper)}
 #fiesta h2{margin:0;font-size:min(15vh,8vw);line-height:1;font-weight:800;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
 #fiesta p{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:1vh 0 0;font-size:clamp(22px,2.8vw,36px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
@@ -139,16 +139,16 @@ header svg{width:32px;height:32px;flex:none}
 <script>
 {
 const $=i=>document.getElementById(i),P=window.planck,V=(x,y)=>P.Vec2(x,y),TAU=Math.PI*2;
-/* ---------- NIVELES ----------
-   Mundo de 16 x 10 (y hacia abajo). tito: posición inicial. meta: base del cohete.
-   sol: solución de referencia; sus trazos son también las pistas. */
-const G=(...t)=>[...t,[t.at(-1)[0],40],[t[0][0],40]];                         // suelo hasta abajo
-const I=(a,b,y)=>[[a,y],[b,y],[b-.25,y+.6],[(a+b)/2+.5,y+1.5],[(a+b)/2-.6,y+1.35],[a+.3,y+.7]]; // isla
+/* ---------- LEVELS ----------
+   World of 16 x 10 (y points down). tito: starting position. meta: base of the rocket.
+   sol: reference solution; its strokes are also the hints. */
+const G=(...t)=>[...t,[t.at(-1)[0],40],[t[0][0],40]];                         // ground down to the bottom
+const I=(a,b,y)=>[[a,y],[b,y],[b-.25,y+.6],[(a+b)/2+.5,y+1.5],[(a+b)/2-.6,y+1.35],[a+.3,y+.7]]; // island
 const circ=(x,y,r)=>Array.from({length:25},(_,i)=>[x+r*Math.cos(i/24*TAU),y+r*Math.sin(i/24*TAU)]);
 const MUNDOS=[{n:'Dinos',c:'#ffb38a'},{n:'Robots',c:'#8fe3dc'},{n:'Space',c:'#b79af0'},{n:'Ninjas',c:'#ff9aa8'},{n:'Jungle',c:'#8fd97f'},
-  {n:'Ice',c:'#a9dcf5'},{n:'Candy',c:'#ffc2dc'},{n:'Ocean',c:'#9be3ea'},{n:'Volcano',c:'#e9a184'},{n:'Magic',c:'#c3b6ff'}]; // los 5 primeros son el universo 1; los demás, el 2
+  {n:'Ice',c:'#a9dcf5'},{n:'Candy',c:'#ffc2dc'},{n:'Ocean',c:'#9be3ea'},{n:'Volcano',c:'#e9a184'},{n:'Magic',c:'#c3b6ff'}]; // the first 5 are universe 1; the rest, universe 2
 const uniDe=m=>m<5?0:1;
-// rueda: el dino empieza en cuesta y lo intenta una y otra vez. Sin rueda: hay que golpearlo con algo.
+// rueda: the dino starts on a slope and tries again and again. Without rueda: something has to hit it.
 const NIV=[
 {id:0,m:0,n:'Rock',di:'Make a rock!',pi:'Hold on the hill!',
  tito:[5.800,4.7],meta:[13,6.8],suelo:[G([-40,1.7],[-2,1.7],[1.2,2.45],[4.800,5.2],[6.500,5.2],[12,6.8],[15.2,6.8],[16.5,4],[56,4])],sol:[circ(1.700,1.75,.62)]},
@@ -212,7 +212,7 @@ const NIV=[
 {id:47,m:4,n:'Hop Back',di:'Hop him back!',pi:'Draw a line!',rueda:1,tito:[1,1.95],meta:[2.600,8.300],s:[['tigre',7.800,9.5],['rana',12.800,7.6,-5,-4.5]],suelo:[[[-40,1.4],[-1,1.4],[.3,2.2],[3,3.4],[8.800,3.7],[8.800,4.2],[-40,4.2]],G([-40,8.3],[3.500,8.3],[5.400,8],[5.700,9.500],[9.900,9.500],[10.200,7.8],[15.2,7.4],[15.2,3],[56,3])],sol:[[[11,7.55],[4.700,7.9]]]},
 {id:48,m:4,n:'Tiger Rock',di:'Rock and tiger!',pi:'Line, then hold!',tito:[5.800,4.7],meta:[13.900,5.7],s:[['elefante',7.200,5.35,5,12],['tigre',9.800,8.2]],suelo:[G([-40,1.7],[-2,1.7],[1.2,2.45],[4.800,5.2],[6.500,5.2],[8.200,5.6],[8.600,8.2],[11,8.2],[11.300,5.6],[15.2,5.7],[16.5,3.8],[56,3.8])],sol:[[[7.500,5.3],[12.100,5.45]],circ(1.700,1.75,.62)]},
 {id:49,m:4,n:'The End',di:'Go over, then up!',pi:'Draw 2 lines!',rueda:1,tito:[1.100,2.55],meta:[14.200,7.1],s:[['tigre',5.200,7.9],['elefante',7.300,5.2,3.300,9]],suelo:[G([-40,2.2],[-1,2.2],[.3,2.6],[2.600,4.5],[3.700,4.8],[4.100,7.9],[6.300,7.9],[6.700,5.2],[10.600,5.2],[10.600,3.9],[12.2,3.9],[12.2,7],[15.4,7.2],[15.5,.9],[56,.9])],sol:[[[3,4.5],[7.400,5.05]],[[8.200,5.1],[11.400,3.7]]]},
-// Universo 2. hielo: el suelo resbala · fino: [x1,x2,y] hielo que se rompe al pisarlo; las líneas deben apoyarse fuera de él
+// Universe 2. hielo: slippery ground · fino: [x1,x2,y] ice that breaks when stepped on; lines must rest outside it
 {id:50,m:5,n:'Thin Ice',di:'Thin ice!',pi:'Draw over the ice!',rueda:1,hielo:1,tito:[1.1,3.05],meta:[13.4,6.2],lava:[[5.2,9.4,6.8]],fino:[[5.2,9.4,5.9]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.2],[2.4,4.9],[3.8,5.6],[5.2,5.8],[5.2,9.6],[9.4,9.6],[9.4,6],[15.2,6.2],[16.5,4],[56,4])],sol:[[[4.5,5.65],[10.2,5.95]]]},
 {id:51,m:5,n:'Fast',di:'Fast! Go up!',pi:'Draw 2 ramps!',rueda:1,hielo:1,tito:[.9,1.75],meta:[14.1,4.8],suelo:[G([-40,1.4],[-1,1.4],[.3,1.9],[2.6,5.2],[3.7,6.6],[4.7,7.4],[5.9,7.7],[7.8,7.7],[7.8,6.5],[11,6.5],[11,5],[15.2,4.8],[16.5,3],[56,3])],sol:[[[5.7,7.6],[8.5,6.3]],[[9.1,6.4],[11.8,4.8]]]},
 {id:52,m:5,n:'2 Ices',di:'Thin ice twice!',pi:'Draw 2 lines!',rueda:1,hielo:1,tito:[1,2.35],meta:[14.4,6.3],lava:[[3.6,7.3,6.5],[8.5,12.8,7.2]],fino:[[3.6,7.3,5.4],[8.5,12.8,6.1]],suelo:[G([-40,1.8],[-1,1.8],[.3,2.5],[1.7,4.3],[2.7,5.1],[3.6,5.3],[3.6,9.6],[7.3,9.6],[7.3,5.5],[8.5,5.9],[8.5,9.6],[12.8,9.6],[12.8,6.1],[15.4,6.3],[16.5,5],[56,5])],sol:[[[2.9,5.1],[7.9,5.5]],[[8,5.6],[13.5,6]]]},
@@ -223,7 +223,7 @@ const NIV=[
 {id:57,m:5,n:'Ice Back',di:'Turn him back!',pi:'Slide on the right!',rueda:1,hielo:1,tito:[1,1.95],meta:[1.6,8.5],lava:[[4.4,7.8,9.2],[11.4,15.2,8.9]],fino:[[4.4,7.8,8.4]],suelo:[[[-40,1.4],[-1,1.4],[.3,2.2],[3,3.4],[8.8,3.7],[8.8,4.2],[-40,4.2]],G([-40,8.5],[4.4,8.3],[4.4,9.8],[7.8,9.8],[7.8,8.2],[11.4,7.6],[11.4,9.6],[15.2,9.6],[15.2,5],[56,5])],sol:[[[8.6,7.95],[3.6,8.15]],[[15.6,4.85],[10.6,7.55]]]},
 {id:58,m:5,n:'Ice Hill',di:'Ice, up, ice!',pi:'Draw 3 lines!',rueda:1,hielo:1,tito:[.9,1.75],meta:[14.5,5.6],lava:[[4.4,7,7.6],[9.8,12.8,6.4]],fino:[[4.4,7,6.6],[9.8,12.8,5.5]],suelo:[G([-40,1.4],[-1,1.4],[.3,1.9],[2,4.4],[2.9,5.7],[3.6,6.2],[4.4,6.4],[4.4,9.6],[7,9.6],[7,6.7],[8.6,6.7],[8.6,5.3],[9.8,5.3],[9.8,9.6],[12.8,9.6],[12.8,5.5],[15.4,5.6],[16.5,4],[56,4])],sol:[[[3.8,6.2],[7.5,6.55]],[[7,6.65],[9.2,5.15]],[[9,5.2],[13.5,5.4]]]},
 {id:59,m:5,n:'Ice King',di:'Bump, ice, up, ice!',pi:'3 lines, then stick!',hielo:1,tito:[4.1,6.3],meta:[14.7,6.2],lava:[[5.6,8.2,7.8],[10.6,13.2,7.1]],bolt:[[3.7,2.5]],fino:[[5.6,8.2,6.9],[10.6,13.2,6.2]],suelo:[G([-40,4.8],[-1.2,4.8],[-.2,6.8],[5.6,6.8],[5.6,9.6],[8.2,9.6],[8.2,6.9],[9.6,6.9],[9.6,6.1],[10.6,6.1],[10.6,9.6],[13.2,9.6],[13.2,6.2],[15.4,6.2],[16.5,4.5],[56,4.5])],sol:[[[5,6.7],[8.9,6.75]],[[8.1,6.75],[10.2,5.95]],[[10,5.98],[14,6.05]],[[-.2,2.5],[3.9,2.5]]]},
-// goma: gelatina que rebota siempre igual, [x1,x2,y,fuerza] tumbada o [x,y1,y2,fuerza,1] en la pared
+// goma: jelly that always bounces the same, [x1,x2,y,force] lying flat or [x,y1,y2,force,1] on a wall
 {id:60,m:6,n:'Jelly',di:'Jump on the jelly!',pi:'Fix the gap!',rueda:1,tito:[1,3.75],meta:[14,4.2],lava:[[4,6.8,7]],goma:[[7.6,9.6,5.9,9]],suelo:[G([-40,3],[-1,3],[.3,3.9],[2.4,5.2],[4,5.6],[4,9.6],[6.8,9.6],[6.8,5.9],[7.6,5.9],[7.6,6.6],[9.6,6.6],[9.6,4.2],[15.4,4.2],[16.5,2.5],[56,2.5])],sol:[[[3.2,5.4],[7.5,5.8]]]},
 {id:61,m:6,n:'Big Jump',di:'Jump, then land!',pi:'Slide, then line!',rueda:1,tito:[1,2.35],meta:[14.9,4.5],lava:[[3.6,7.6,8.8],[11,14,7]],goma:[[8.4,10.4,7.4,10]],suelo:[G([-40,1.8],[-1,1.8],[.3,2.5],[2,3.5],[3.6,3.8],[3.6,9.6],[7.6,9.6],[7.6,7.3],[8.4,7.4],[8.4,8.1],[10.4,8.1],[10.4,4.4],[11,4.4],[11,9.6],[14,9.6],[14,4.5],[15.6,4.5],[16.5,3],[56,3])],sol:[[[2.9,3.65],[8.1,7.15]],[[10.5,4.25],[14.5,4.35]]]},
 {id:66,m:6,n:'2 Jellies',di:'Boing, boing!',pi:'Slide, then line!',rueda:1,tito:[1,3.15],meta:[14.9,4.2],lava:[[2.6,4.6,7],[6.4,8.2,7],[10.4,13.9,7]],goma:[[5,6.4,5.1,5],[8.2,9.8,5.1,7]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.3],[2.6,9.6],[4.6,9.6],[4.6,5],[5,5.1],[5,5.8],[6.4,5.8],[6.4,9.6],[8.2,9.6],[8.2,5.8],[9.8,5.8],[9.8,4.1],[10.4,4.1],[10.4,9.6],[13.9,9.6],[13.9,4.2],[15.6,4.2],[16.5,2.5],[56,2.5])],sol:[[[2,4.1],[4.95,4.9]],[[9.9,3.95],[14.5,4.05]]]},
@@ -234,7 +234,7 @@ const NIV=[
 {id:63,m:6,n:'Boing Back',di:'Boing! Go back!',pi:'Draw 2 lines!',rueda:1,tito:[1,1.95],meta:[2.2,8.2],lava:[[10.8,13.6,9],[4.4,8,9]],goma:[[14.6,3.4,7.8,6.8,1]],suelo:[[[-40,1.4],[-1,1.4],[.3,2.2],[2.6,3.2],[6.4,3.5],[6.4,4],[-40,4]],G([-40,8],[-.5,8],[3.2,8.2],[4.4,8.1],[4.4,9.8],[8,9.8],[8,7.6],[10.8,7.7],[10.8,9.8],[13.6,9.8],[13.6,7.9],[14.95,7.9],[14.95,3.2],[56,3.2])],sol:[[[14.1,7.75],[10,7.55]],[[8.8,7.5],[3.7,8]]]},
 {id:68,m:6,n:'Zig Boing',di:'Down, boing, up!',pi:'Draw 2 lines!',rueda:1,tito:[1,1.35],meta:[14.4,7.6],lava:[[3.6,6.4,9.4],[8.4,12,9.4]],goma:[[1,5.6,8.4,7.5,1]],suelo:[[[-40,.9],[-1,.9],[.3,1.7],[2.4,2.4],[6,2.7],[6,3.2],[-40,3.2]],G([-40,5],[.65,5],[.65,8.4],[3.6,8.4],[3.6,9.8],[6.4,9.8],[6.4,8.4],[8.4,8.4],[8.4,9.8],[12,9.8],[12,7.6],[15.4,7.6],[15.4,5],[9.2,5.1],[9.2,4.6],[15.4,4.3],[56,4.3])],sol:[[[2.8,8.3],[7.2,8.3]],[[7.4,8.3],[12.8,7.45]]]},
 {id:69,m:6,n:'Candy King',di:'Bump, boing, land!',pi:'2 lines, then stick!',tito:[3.8,6.3],meta:[14.9,6.4],lava:[[5,6.8,8],[9.6,14,8]],bolt:[[3.2,2.7]],goma:[[7.4,8.8,7,6.5]],suelo:[G([-40,4.8],[-1.4,4.8],[-.4,6.8],[5,6.8],[5,9.6],[6.8,9.6],[6.8,6.9],[7.4,7],[7.4,7.7],[8.8,7.7],[8.8,6.4],[9.6,6.4],[9.6,9.6],[14,9.6],[14,6.4],[15.6,6.4],[16.5,5],[56,5])],sol:[[[4.4,6.7],[7.3,6.8]],[[9.1,6.25],[14.5,6.25]],[[-.7,2.7],[3.4,2.7]]]},
-// agua: [x1,x2,y,corriente] · burbujas: [x1,x2,arriba,abajo,sentido] · ['pez',x,y] no se puede tocar (y = agua + 0,45)
+// agua: [x1,x2,y,current] · burbujas: [x1,x2,top,bottom,direction] · ['pez',x,y] must not be touched (y = water + 0.45)
 {id:70,m:7,n:'Swim',di:'Go for a swim!',pi:'Fix the gap!',rueda:1,tito:[1,3.15],meta:[14,5.5],lava:[[2.6,4.9,7]],agua:[[5.8,11,5,2]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.3],[2.6,9.6],[4.9,9.6],[4.9,4.8],[5.8,4.95],[5.8,8],[11,8],[11,5.08],[15.4,5.5],[16.5,4],[56,4])],sol:[[[2,4.1],[5.4,4.75]]]},
 {id:71,m:7,n:'Puffer',di:'Not the fish!',pi:'Swim, then 2 lines!',rueda:1,tito:[1,2.55],meta:[15,6.2],lava:[[12.2,14.2,7.8]],agua:[[3,5.2,4.2,3],[7,10.8,5.35,3]],s:[['pez',8.9,5.8]],suelo:[G([-40,2],[-1,2],[.3,2.7],[2,3.9],[3,4.15],[3,7.6],[5.2,7.6],[5.2,4.2],[7,4.9],[7,8.4],[10.8,8.4],[10.8,5.4],[12.2,5.65],[12.2,9.6],[14.2,9.6],[14.2,6.1],[15.7,6.2],[16.5,4.4],[56,4.4])],sol:[[[6.2,4.45],[11.3,5.3]],[[11.7,5.4],[14.7,6]]]},
 {id:72,m:7,n:'Bubbles',di:'Ride the bubbles!',pi:'Draw 2 lines!',rueda:1,tito:[1,3.15],meta:[14.9,5.6],lava:[[2.6,4.4,7.4],[12.2,14,7.4]],burbujas:[[5,6.4,2.8,5.4,1]],agua:[[7.2,10.4,5,3.4]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.4],[2.6,9.6],[4.4,9.6],[4.4,5],[5,5.1],[6.4,5.1],[6.4,3.5],[7.2,3.6],[7.2,8],[10.4,8],[10.4,5],[11.4,5.25],[12.2,5.3],[12.2,9.6],[14,9.6],[14,5.5],[15.7,5.6],[16.5,4],[56,4])],sol:[[[2,4.2],[4.8,4.9]],[[11.6,5.1],[14.5,5.4]]]},
@@ -245,7 +245,7 @@ const NIV=[
 {id:78,m:7,n:'Up and Back',di:'Up, then back!',pi:'Line low, line high!',rueda:1,tito:[1,3.75],meta:[7,3.6],lava:[[4.4,8,8.8]],burbujas:[[13.2,14.8,1.8,7.4,-1]],suelo:[G([-40,3.2],[-1,3.2],[.3,3.9],[2.4,5.9],[4.4,6.5],[4.4,9.6],[8,9.6],[8,6.9],[13.2,7.2],[14.8,7.2],[14.8,1.3],[56,1.3]),[[5.6,3.5],[8.6,3.3],[8.4,3.9],[5.9,4.2]],[[11.8,2.8],[13.1,2.7],[13,3.3],[12,3.4]]],sol:[[[3.7,6.25],[8.7,6.8]],[[12.6,2.65],[7.9,3.2]]]},
 {id:77,m:7,n:'Sea Bump',di:'Bump, swim, up!',pi:'2 lines, then stick!',tito:[4.4,5.1],meta:[14.8,3.7],bolt:[[3.8,1.5]],lava:[[5.4,7.2,7.4],[11.6,13.9,7]],agua:[[7.8,9.8,5.7,2]],burbujas:[[9.8,11,3,6.1,1]],suelo:[G([-40,3.6],[-1,3.6],[0,5.6],[5.4,5.6],[5.4,9.6],[7.2,9.6],[7.2,5.6],[7.8,5.65],[7.8,8.4],[9.8,8.4],[9.8,5.8],[11,5.8],[11,3.2],[11.6,3.3],[11.6,9.6],[13.9,9.6],[13.9,3.6],[15.6,3.7],[16.5,2],[56,2])],sol:[[[4.85,5.5],[7.6,5.5]],[[11.1,3.1],[14.4,3.45]],[[-.1,1.5],[4,1.5]]]},
 {id:79,m:7,n:'Sea King',di:'Bump, bubbles, line!',pi:'3 lines, then stick!',tito:[3.8,6.3],meta:[15,3.4],bolt:[[3.2,2.7]],lava:[[5,6.6,8.4],[12,14.3,7.4]],agua:[[7.4,9.6,6.9,-2.5]],s:[['pez',8.5,7.35]],burbujas:[[10.2,11.4,3.2,7.2,1]],suelo:[G([-40,4.8],[-1.4,4.8],[-.4,6.8],[5,6.8],[5,9.8],[6.6,9.8],[6.6,6.8],[7.4,6.85],[7.4,8.8],[9.6,8.8],[9.6,7],[11.4,7],[11.4,3.5],[12,3.6],[12,9.6],[14.3,9.6],[14.3,3.3],[15.7,3.4],[16.5,2.2],[56,2.2])],sol:[[[4.4,6.7],[7.1,6.75]],[[6.9,6.7],[10.1,6.85]],[[11.5,3.4],[14.8,3.15]],[[-.7,2.7],[3.4,2.7]]]},
-// barca: piedra que lleva al dino, [x1,y1,x2,y2,ancho,salida] y, si la despierta un botón, [...,bx,by]
+// barca: stone that carries the dino, [x1,y1,x2,y2,width,exit] and, if a button wakes it up, [...,bx,by]
 {id:80,m:8,n:'Stone Ride',di:'Ride the stone!',pi:'Fix the gap!',rueda:1,tito:[1,3.15],meta:[14.6,5.4],lava:[[2.6,4.2,7],[5.2,13.2,7]],barca:[[6.3,5.1,12.1,5.1,2,1]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.3],[2.6,9.6],[4.2,9.6],[4.2,4.8],[5.2,5],[5.2,9.6],[13.2,9.6],[13.2,5.2],[15.4,5.4],[16.5,4],[56,4])],sol:[[[2,4.1],[4.8,4.75]]]},
 {id:81,m:8,n:'Lava Lift',di:'Up we go!',pi:'Line, lift, line!',rueda:1,tito:[1,3.15],meta:[14.7,3.6],lava:[[2.6,5,7.4],[10.6,13.6,7]],barca:[[7.6,5.3,7.6,3.1,1.9,1]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.4],[2.6,9.6],[5,9.6],[5,5],[6.6,5.2],[6.6,6.1],[8.6,6.1],[8.6,3.2],[10.6,3.3],[10.6,9.6],[13.6,9.6],[13.6,3.5],[15.6,3.6],[16.5,2.2],[56,2.2])],sol:[[[2,4.2],[5.6,4.95]],[[10,3.15],[14.2,3.4]]]},
 {id:82,m:8,n:'Red Button',di:'Press the button!',pi:'Draw on the button!',rueda:1,tito:[1,3.15],meta:[14.6,5.6],lava:[[4,13,7]],barca:[[5.1,5.1,11.9,5.2,2,1,8.2,2.9]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.6,4.4],[2.8,4.9],[4,5],[4,9.6],[13,9.6],[13,5.3],[15.4,5.6],[16.5,4],[56,4]),[[6.5,2.5],[6.9,2.9],[9.5,2.9],[9.9,2.5],[10,3.3],[6.4,3.3]]],sol:[circ(8.2,2.35,.42)]},
@@ -256,7 +256,7 @@ const NIV=[
 {id:88,m:8,n:'Ride Back',di:'Fall, then ride back!',pi:'Line and button!',rueda:1,tito:[1,1.35],meta:[2,8.1],lava:[[4.1,12,9]],barca:[[10.9,7.9,5.2,7.9,2,-1,9.2,6]],suelo:[[[-40,.8],[-1,.8],[.3,1.5],[2.4,2.6],[5,2.9],[5,3.4],[-40,3.4]],[[8,3.2],[12.4,3.6],[12.4,4.1],[8.1,3.8]],[[8,5.6],[8.4,6],[10,6],[10.4,5.6],[10.5,6.4],[7.9,6.4]],G([-40,7.9],[-.5,7.9],[4.1,8],[4.1,9.8],[12,9.8],[12,7.8],[14.6,7],[14.6,2.2],[56,2.2])],sol:[[[4.4,2.7],[8.6,3.1]],circ(9.2,5.45,.42)]},
 {id:87,m:8,n:'Button Lift',di:'Wake up the stone!',pi:'2 lines and button!',rueda:1,tito:[1,3.15],meta:[14.8,3.7],lava:[[2.6,4.8,7.4],[10.4,13.6,7]],barca:[[7.4,5.3,7.4,3.1,1.9,1,5.4,2]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.4],[2.6,9.6],[4.8,9.6],[4.8,5],[6.4,5.2],[6.4,6.1],[8.4,6.1],[8.4,3.2],[10.4,3.3],[10.4,9.6],[13.6,9.6],[13.6,3.6],[15.6,3.7],[16.5,2.2],[56,2.2]),[[4.2,1.6],[4.6,2],[6.2,2],[6.6,1.6],[6.7,2.4],[4.1,2.4]]],sol:[[[2,4.2],[5.4,4.95]],[[9.8,3.15],[14.2,3.5]],circ(5.4,1.45,.42)]},
 {id:89,m:8,n:'Volcano King',di:'Button, bump, ride!',pi:'2 lines, button, stick!',tito:[3.8,6.3],meta:[15,3.6],bolt:[[3.2,2.7]],lava:[[5,6.8,8.4],[12,14.2,7.4]],barca:[[9.2,6.9,9.2,3.5,2,1,8.6,1.9]],suelo:[G([-40,4.8],[-1.4,4.8],[-.4,6.8],[5,6.8],[5,9.8],[6.8,9.8],[6.8,6.75],[8.1,6.85],[8.1,7.7],[10.3,7.7],[10.3,3.6],[12,3.7],[12,9.6],[14.2,9.6],[14.2,3.5],[15.7,3.6],[16.5,2.2],[56,2.2]),[[7.4,1.5],[7.8,1.9],[9.4,1.9],[9.8,1.5],[9.9,2.3],[7.3,2.3]]],sol:[[[4.4,6.7],[7.4,6.7]],[[11.3,3.5],[14.7,3.35]],circ(8.6,1.35,.42),[[-.7,2.7],[3.4,2.7]]]},
-// portal: puerta mágica, entra por [x1,y1 y sale por x2,y2 a velocidad vx,vy]. Las parejas van en orden: estrella y luna
+// portal: magic door, goes in at [x1,y1 and comes out at x2,y2 with speed vx,vy]. Pairs go in order: star and moon
 {id:90,m:9,n:'Magic Door',di:'Go in the door!',pi:'Fix the gap!',rueda:1,tito:[1,3.15],meta:[14.4,3.6],lava:[[2.6,4.8,7.4]],portal:[[7,4.45,9.6,2.5,3,0]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.4],[2.6,9.6],[4.8,9.6],[4.8,5],[8,5.3],[8,3.3],[15.6,3.6],[16.5,2.2],[56,2.2])],sol:[[[2,4.2],[5.4,4.9]]]},
 {id:91,m:9,n:'Far Door',di:'Where do you go?',pi:'Line up, line down!',rueda:1,tito:[1,1.35],meta:[14.5,8],lava:[[5,7.8,7.6],[10.6,13.2,9.2]],portal:[[12.6,2.85,9.2,6.2,3,0]],suelo:[G([-40,.8],[-1,.8],[.3,1.5],[2.4,2.6],[5,2.9],[5,9.7],[7.8,9.7],[7.8,3.2],[8.2,3.25],[8.2,7],[10.6,7.4],[10.6,9.8],[13.2,9.8],[13.2,7.9],[15.4,8],[16,6.6],[56,6.6]),[[8.2,3.25],[13.6,3.7],[13.6,1.8],[56,1.8],[56,4.5],[8.2,4]]],sol:[[[4.4,2.7],[8.4,3.1]],[[10,7.15],[13.8,7.75]]]},
 {id:92,m:9,n:'Magic Jelly',di:'Door, then boing!',pi:'Draw 2 lines!',rueda:1,tito:[1,3.15],meta:[14.9,4.5],lava:[[2.6,4.4,7.4],[11.4,14,7.4]],portal:[[6.1,4.4,8.4,2.4,0,1]],goma:[[7.5,9.6,7.2,9.5]],suelo:[G([-40,2.6],[-1,2.6],[.3,3.3],[1.4,4],[2.6,4.4],[2.6,9.6],[4.4,9.6],[4.4,4.95],[7,5.2],[7,1.8],[7.4,1.8],[7.4,7.9],[9.7,7.9],[9.7,4.4],[11.4,4.4],[11.4,9.6],[14,9.6],[14,4.5],[15.6,4.5],[16.5,3],[56,3])],sol:[[[2,4.2],[5,4.85]],[[10.8,4.25],[14.5,4.35]]]},
@@ -270,8 +270,8 @@ const NIV=[
 ];
 const CERAS=['#ff4b3e','#ffd23f','#35c46a','#2f8cff','#ff7ad1'];
 
-/* ---------- ESTADO ---------- */
-// Nombre del jugador: se pide la primera vez y solo se guarda en el dispositivo. null = aún no se ha pedido; '' = no quiso ponerlo.
+/* ---------- STATE ---------- */
+// Player's name: asked for the first time and only saved on the device. null = not asked yet; '' = chose not to give it.
 let nombre=null;try{nombre=localStorage.getItem('dino-nombre')}catch(e){}
 let hechos={};try{hechos=JSON.parse(localStorage.getItem('dino-despegue-2')||'{}')||{}}catch(e){}
 const est=i=>hechos[NIV[i].id]||0;
@@ -292,37 +292,37 @@ function carga(i){
   nv=i;L=NIV[i];W=new P.World({gravity:V(0,L.g||10)});objs=[];trazo=null;pista=0;estado='juega';polvo=[];trazos=0;quieto=0;act={};fallos=0;guardado=null;aviso=veces=0;espera=false;$('deshacer').classList.remove('mira');
   const s=W.createBody();L.suelo.forEach(p=>s.createFixture(P.Chain(p.map(q=>V(...q)),true),{friction:.8}));
   bolts=(L.bolt||[]).map(b=>({b:s,l:V(...b),fijo:1}));L.cuerpo=s;finos=(L.fino||[]).map(([a,b,y])=>({a,b,y,t:0,q:[[a,y],[b,y],[b,y+.3],[a,y+.3]]}));
-  // Gelatina: tumbada [x1,x2,y,fuerza] o de pared [x,y1,y2,fuerza,1]. Rebota siempre con la misma fuerza.
+  // Jelly: flat [x1,x2,y,force] or on a wall [x,y1,y2,force,1]. It always bounces with the same force.
   botes=0;gomas=(L.goma||[]).map(([a,b,y,f,pared])=>{const [x0,y0,x1,y1]=pared?[a-.35,b,a+.35,y]:[a,y,b,y+.7],q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],o={x0,y0,x1,y1,f,pared,q,t:-9,body:W.createBody()};o.body.createFixture(P.Polygon(q.map(z=>V(...z))),{friction:0,restitution:.6});return o});botan();uni=uniDe(L.m);
-  // En el hielo resbala el dino; los dibujos agarran, para que no se escurran las rampas
+  // On ice the dino slides; drawings grip, so that ramps do not slip away
   if(L.hielo)W.on('pre-solve',c=>{const a=c.getFixtureA().getBody(),b=c.getFixtureB().getBody();if(a===tito&&b===s||b===tito&&a===s)c.setFriction(.03)});
   nace();$('titulo').textContent=i+1;$('voz').textContent=L.di;ver();document.body.style.background=MUNDOS[L.m].c;fondo();
 }
-// Hielo fino: aguanta un instante y se rompe. Vuelve a su sitio con el dino.
+// Thin ice: it holds for an instant and breaks. It goes back in place with the dino.
 let finos=[];
 function hiela(){for(const f of finos){f.t=0;if(!f.body){f.body=W.createBody();f.body.createFixture(P.Polygon(f.q.map(z=>V(...z))),{friction:.1})}}}
 function cruje(){for(const f of finos){if(!f.body)continue;let q=0;for(let c=f.body.getContactList();c;c=c.next)if(c.contact.isTouching())q=c.other===tito?4:q||1;if(!q)continue;f.t+=q/60;if(f.t>.35){for(let x=f.a+.4;x<f.b;x+=.9)nube(x,f.y,3);W.destroyBody(f.body);f.body=null;objs.forEach(o=>o.body?.setAwake(true))}}}
 let gomas=[],botes=0,sigue=null;
 function bota(){
-  // En el aire tras un rebote: si una pared lo frenó, vuelve a avanzar en cuanto la supera
+  // In the air after a bounce: if a wall stopped it, it moves forward again as soon as it clears it
   if(sigue&&reloj-sigue.t<1.5){const t=tito.getPosition(),v=tito.getLinearVelocity(),x=t.x+sigue.s*(R+.12);if(v.x*sigue.s<3&&![-.4,0,.4,.55].some(d=>macizo([x,t.y+d])))tito.setLinearVelocity(V(v.x+sigue.s*.5,v.y));for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching()&&reloj-sigue.t>.1&&tito.getLinearVelocity().y>=0){sigue=null;break}}
   for(let c=tito.getContactList();c;c=c.next){const g=c.contact.isTouching()&&gomas.find(g=>g.body===c.other);if(!g||reloj-g.t<.15)continue;const t=tito.getPosition(),v=tito.getLinearVelocity();
-  if(g.pared?t.y<g.y0-.2||t.y>g.y1+.2:t.y>g.y0-.25)continue;g.t=reloj;botes++;if(g.pared){const s=t.x<(g.x0+g.x1)/2?-1:1;tito.setLinearVelocity(V(s*g.f,v.y));tito.setAngularVelocity(s*g.f/R)}else{ // empuja siempre un poco hacia delante, o hacia el cohete si llega sin velocidad: si no, se queda botando en el sitio
+  if(g.pared?t.y<g.y0-.2||t.y>g.y1+.2:t.y>g.y0-.25)continue;g.t=reloj;botes++;if(g.pared){const s=t.x<(g.x0+g.x1)/2?-1:1;tito.setLinearVelocity(V(s*g.f,v.y));tito.setAngularVelocity(s*g.f/R)}else{ // always pushes a little forward, or towards the rocket if it arrives with no speed: otherwise it keeps bouncing on the spot
     const s=Math.sign(Math.abs(v.x)<.8?L.meta[0]-t.x:v.x);tito.setLinearVelocity(V(s*Math.max(3,Math.abs(v.x)),-g.f));sigue={s,t:reloj}}return}}
-// Agua: [x1,x2,y,corriente]; el dino flota y la corriente lo lleva. Burbujas: [x1,x2,arriba,abajo,sentido]; lo suben y sale hacia ese lado.
-function flota(){if(!L.agua&&!L.burbujas)return;const g=L.g||10,t=tito.getPosition();let seco=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching()&&objs.some(o=>o.body===c.other)&&(c.contact.getWorldManifold(null)?.points||[]).some(p=>p.y>t.y+R*.6))seco=true; // con un dibujo debajo no se moja
-  if(!seco)for(const [a,b,y,c] of L.agua||[]){const orilla=c>0?b-t.x:t.x-a,h=t.y+R-y+Math.max(0,1-orilla)*.3; // la ola lo levanta al llegar a la orilla
+// Water: [x1,x2,y,current]; the dino floats and the current carries it. Bubbles: [x1,x2,top,bottom,direction]; they lift it and it leaves towards that side.
+function flota(){if(!L.agua&&!L.burbujas)return;const g=L.g||10,t=tito.getPosition();let seco=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching()&&objs.some(o=>o.body===c.other)&&(c.contact.getWorldManifold(null)?.points||[]).some(p=>p.y>t.y+R*.6))seco=true; // with a drawing underneath it does not get wet
+  if(!seco)for(const [a,b,y,c] of L.agua||[]){const orilla=c>0?b-t.x:t.x-a,h=t.y+R-y+Math.max(0,1-orilla)*.3; // the wave lifts it when it reaches the shore
     if(t.x<a||t.x>b||h<0)continue;const v=tito.getLinearVelocity();tito.setLinearVelocity(V(v.x+(c-v.x)*.05,(v.y-g/60*Math.min(3,h/.2))*.95));tito.setAngularVelocity(tito.getAngularVelocity()*.96)}
   for(const [a,b,y,z,s] of L.burbujas||[]){if(t.x<a||t.x>b||t.y<y||t.y>z)continue;const v=tito.getLinearVelocity();tito.setLinearVelocity(V(v.x+((t.y<y+1?s*1.200:(a+b)/2-t.x)-v.x)*.06,v.y+(-5.500-v.y)*.15));sigue=t.y<y+1?{s,t:reloj}:null}}
 function nace(){hiela();botes=0;sigue=null;for(const b of barcas){b.va=false;b.body.setTransform(V(...(b.on?b.i:b.f)),0)}if(tito&&tito.getWorld?.()===W)W.destroyBody(tito);tito=W.createBody({type:'dynamic',position:V(...L.tito),bullet:true,angularDamping:.08,linearDamping:0});tito.createFixture(P.Circle(R),{density:1,friction:.8,restitution:.05,filterCategoryBits:2})}
-// Piedras que llevan al dino: [x1,y1,x2,y2,ancho,salida,bx,by], con (x,y) el centro de su cara de arriba. Esperan en 1, lo llevan a 2,
-// lo empujan hacia la salida (1 o -1) y vuelven. Con botón (bx,by) se quedan en 2 hasta que un dibujo lo pisa.
+// Stones that carry the dino: [x1,y1,x2,y2,width,exit,bx,by], where (x,y) is the centre of the top face. They wait at 1, carry it to 2,
+// push it towards the exit (1 or -1) and come back. With a button (bx,by) they stay at 2 until a drawing presses it.
 let barcas=[];
 function botan(){barcas=(L.barca||[]).map(([x1,y1,x2,y2,w,s,bx,by])=>{const b={i:[x1,y1],f:[x2,y2],w,s,va:false,on:bx===undefined,body:W.createBody({type:'kinematic',position:V(x2,y2)})};b.body.createFixture(P.Polygon([[-w/2,0],[w/2,0],[w/2-.2,.55],[-w/2+.2,.55]].map(z=>V(...z))),{friction:.9});
   if(!b.on){b.boton=[bx,by];b.pie=W.createBody();b.pie.createFixture(P.Polygon([[bx-.35,by-.5],[bx+.35,by-.5],[bx+.35,by],[bx-.35,by]].map(z=>V(...z))),{isSensor:true})}return b})}
-// Puertas mágicas: [x1,y1,x2,y2,vx,vy]. Entra por la 1 y sale por la 2 siempre con la misma velocidad, venga como venga.
+// Magic doors: [x1,y1,x2,y2,vx,vy]. It goes in at 1 and always comes out at 2 with the same speed, however it arrives.
 function cruzaPuerta(){for(const [a,b,x,y,vx,vy] of L.portal||[]){const t=tito.getPosition();if(Math.hypot(t.x-a,t.y-b)>.62)continue;nube(a,b,8);nube(x,y,8);tito.setTransform(V(x,y),tito.getAngle());tito.setLinearVelocity(V(vx,vy));tito.setAngularVelocity(vx/R);sigue=null;return}}
-const pisa=(b,o)=>{for(let c=b.pie?.getContactList();c;c=c.next)if(c.contact.isTouching()&&c.other===o.body)return true;return false}; // un dibujo está sobre el botón
+const pisa=(b,o)=>{for(let c=b.pie?.getContactList();c;c=c.next)if(c.contact.isTouching()&&c.other===o.body)return true;return false}; // a drawing is on the button
 function navega(){for(const b of barcas){const t=tito.getPosition(),p=b.body.getPosition();
   if(b.pie)b.on=objs.some(o=>o.body&&pisa(b,o));
   const sobre=Math.abs(t.x-p.x)<b.w/2+.1&&t.y<p.y;let toco=false;for(let c=tito.getContactList();c;c=c.next)if(c.other===b.body&&c.contact.isTouching())toco=true;
@@ -335,30 +335,30 @@ const macizo=z=>L.suelo.some(q=>dentro(z,q))||finos.some(f=>f.body&&dentro(z,f.q
 function libre(p){if(macizo(p))return false;const t=tito.getPosition();return Math.hypot(p[0]-t.x,p[1]-t.y)>R+GR*.8}
 function anade(p){const u=trazo.p.at(-1);if(!u){if(libre(p))trazo.p.push(p);return}
   const d=dist(u,p);if(d<.07)return;const k=Math.ceil(d/.08);
-  for(let i=1;i<=k;i++){const q=[u[0]+(p[0]-u[0])*i/k,u[1]+(p[1]-u[1])*i/k];let n=0; // si roza el suelo, la cera se desliza por encima
+  for(let i=1;i<=k;i++){const q=[u[0]+(p[0]-u[0])*i/k,u[1]+(p[1]-u[1])*i/k];let n=0; // if it brushes the ground, the crayon slides over it
     while(n++<12&&macizo([q[0],q[1]+GF+.02]))q[1]-=.08;
     if(!libre(q))return;const e=dist(q,trazo.p.at(-1));if(e<.03)continue;if(trazo.l+e>MAXL){trazo.lleno=1;return}trazo.l+=e;trazo.p.push(q)}}
 
 function casco(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=q=>{const h=[];for(const z of q){while(h.length>1&&orient(h.at(-2),h.at(-1),z)<=0)h.pop();h.push(z)}h.pop();return h};return[...f(p),...f([...p].reverse())]}
-// Un niño no cierra bien los círculos: busca un cruce o un cierre aproximado y devuelve el contorno
+// Children do not close circles neatly: look for a crossing or an approximate closure and return the outline
 function contorno(p){const n=p.length;if(n<6)return null;const l=largo(p);
   let a=0,b=n-1,ok=false;for(let i=0;i<n*.4&&!ok;i++)for(let j=n-2;j>n*.6;j--){const A=p[i],B=p[i+1],C=p[j],D=p[j+1];if(orient(A,B,C)*orient(A,B,D)<=0&&orient(C,D,A)*orient(C,D,B)<=0){a=i+1;b=j;ok=true;break}}
   const q=p.slice(a,b+1),t=dist(q[0],q.at(-1)),per=largo(q)+t,re=4*Math.PI*Math.abs(area(q))/(per*per);
   return ok&&re>.12||t<.34*l&&re>.38||t<Math.max(.45,l*.13)&&re>.12?q:null}
-// Si un extremo de la línea queda cerca del suelo, se dobla hasta apoyarse en él, sin escalón
-function asienta(p){ // antes, puntos cada 0,1
+// If one end of the line is close to the ground, it bends until it rests on it, with no step
+function asienta(p){ // first, points every 0.1
   {const o=[[...p[0]]];for(let i=1;i<p.length;i++){const a=o.at(-1),d=dist(a,p[i]),k=Math.floor(d/.1);for(let j=1;j<=k;j++)o.push([a[0]+(p[i][0]-a[0])*j*.1/d,a[1]+(p[i][1]-a[1])*j*.1/d])}o.push([...p.at(-1)]);p=o}
 const suelo=z=>L.suelo.some(q=>dentro(z,q));
   for(const fin of[0,1]){if(fin)p.reverse();const e=p[0];if(Math.abs(p[Math.min(p.length-1,6)][0]-e[0])<.12)continue;let d=0;while(d<.9&&!suelo([e[0],e[1]+d]))d+=.03;if(d<.9){apoyos++;let a=0;const o=p.map(z=>[...z]);for(let i=0;i<p.length;i++){if(i)a+=dist(o[i],o[i-1]);if(a>1.700)break;const w=1-a/1.700;p[i][1]+=w*w*(d-GF-.03)}}if(fin)p.reverse()}
   const alisa=()=>{for(let k=0;k<16;k++)p=p.map((z,i)=>i&&i<p.length-1?[(p[i-1][0]+2*z[0]+p[i+1][0])/4,(p[i-1][1]+2*z[1]+p[i+1][1])/4]:z)};alisa();
-  const sube=p.map(z=>{let n=0;while(n<40&&suelo([z[0],z[1]+GF+.01-n*.03]))n++;return n<40?n*.03:0}); // rodea las esquinas sin hacer escalones
+  const sube=p.map(z=>{let n=0;while(n<40&&suelo([z[0],z[1]+GF+.01-n*.03]))n++;return n<40?n*.03:0}); // goes around corners without making steps
   p=p.map((z,i)=>{let m=0;for(let j=0;j<p.length;j++)m=Math.max(m,sube[j]-Math.abs(i-j)*.022);return[z[0],z[1]-m]});return p}
-function crea(p,col){ // convierte un trazo en objeto físico
+function crea(p,col){ // turns a stroke into a physical object
   const l=largo(p);if(p.length<2||l<.35)return false;guardado=null;if(aviso===2)aviso=0;
   apoyos=0;let q=contorno(p),cer=!!q,tr=null,circulo=0;if(cer)p=q;
   let xs=p.map(z=>z[0]),ys=p.map(z=>z[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
   const c=[(Math.max(...xs)+Math.min(...xs))/2,(Math.max(...ys)+Math.min(...ys))/2];
-  if(cer&&Math.max(w,h)<.9){ // circulito sobre un dibujo = tornillo
+  if(cer&&Math.max(w,h)<.9){ // small circle on a drawing = bolt
     const o=objs.findLast(o=>o.body&&toca(o.body,c));
     if(o){const b={b:o.body,l:o.body.getLocalPoint(V(...c)),col};bolts.push(b);objs.push({bolt:b});trazos++;return true}}
   if(cer){const m=p.map(z=>dist(z,c)),k=m.reduce((a,b)=>a+b)/m.length,d=Math.sqrt(m.reduce((a,b)=>a+(b-k)**2,0)/m.length)/k;
@@ -374,43 +374,43 @@ function crea(p,col){ // convierte un trazo en objeto físico
   if(!circulo){const s=tr?[...q,q[0]]:q;for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],d=dist(a,b);if(d<.02)continue;
     const cu=!tr&&s.length>2&&(i===1||i===s.length-1);if(cu){const [t,m]=i===1?[a,b]:[b,a],nx=(b[1]-a[1])/d*gf,ny=-(b[0]-a[0])/d*gf;body.createFixture(P.Polygon([[m[0]+nx,m[1]+ny],[m[0]-nx,m[1]-ny],[t[0],t[1]+gf*.9],[t[0],t[1]+gf*.5]].map(loc)),f);if(i>1)body.createFixture(P.Circle(loc(a),gf),f);continue}
     body.createFixture(P.Box(d/2,gf,V((a[0]+b[0])/2-c[0],(a[1]+b[1])/2-c[1]),Math.atan2(b[1]-a[1],b[0]-a[0])),f);if(i>1||!tr)body.createFixture(P.Circle(loc(a),gf),f);if(!tr&&i===s.length-1)body.createFixture(P.Circle(loc(b),gf),f)}}
-  if(!cer){ // El dino (categoría 2) rueda sobre una curva continua; el resto del mundo choca con los segmentos
+  if(!cer){ // The dino (category 2) rolls on a continuous curve; the rest of the world collides with the segments
     const u=simple(p,.012).map(z=>[...z]);if(apoyos){for(const z of[u[0],u.at(-1)])if(L.suelo.some(k=>dentro([z[0],z[1]+GF+.12],k)))z[1]+=GF}
     const v=u.filter((z,k)=>!k||dist(z,u[k-1])>.03);if(v.length>1)body.createFixture(P.Chain(v.map(loc),false),{density:0,friction:1.500,restitution:.02,filterMaskBits:2})}
   const o={body,col,p:p.map(z=>[z[0]-c[0],z[1]-c[1]]),cer,w,h,t0:reloj,f:fallos};objs.push(o);trazos++;cambio=[reloj,fallos];
-  const mv=[0,0,0];for(const b of bolts)if(b.fijo){let m=.3,v;for(const z of p){const d=dist(z,[b.l.x,b.l.y]);if(d<m){m=d;v=z}}if(v){mv[0]+=b.l.x-v[0];mv[1]+=b.l.y-v[1];mv[2]++}} // encaja el trazo en los tornillos
+  const mv=[0,0,0];for(const b of bolts)if(b.fijo){let m=.3,v;for(const z of p){const d=dist(z,[b.l.x,b.l.y]);if(d<m){m=d;v=z}}if(v){mv[0]+=b.l.x-v[0];mv[1]+=b.l.y-v[1];mv[2]++}} // snaps the stroke to the bolts
   if(mv[2]&&!cer){const k=[mv[0]/mv[2],mv[1]/mv[2]];body.setPosition(V(c[0]+k[0],c[1]+k[1]));p=p.map(z=>[z[0]+k[0],z[1]+k[1]]);c[0]+=k[0];c[1]+=k[1]}
   for(const b of bolts){const z=posB(b),k=[z.x,z.y];if(b.b===body)continue;let d=9;for(let i=1;i<p.length;i++)d=Math.min(d,pSeg(k,p[i-1],p[i]));if(d<.3||cer&&dentro(k,p))W.createJoint(P.RevoluteJoint({collideConnected:false},b.b,body,z))}
   o.circulo=circulo;o.x0=c[0];o.y0=c[1];o.fijo=!!body.getJointList();sprite(o);return true}
 const toca=(b,p)=>{for(let f=b.getFixtureList();f;f=f.getNext())if(f.testPoint(V(...p)))return true;return false};
 function borra(){const o=objs.pop();if(!o)return recupera();trazos--;cambio=[reloj,fallos];if(o.bolt){bolts=bolts.filter(b=>b!==o.bolt)}else{bolts=bolts.filter(b=>b.b!==o.body);objs=objs.filter(x=>!x.bolt||bolts.includes(x.bolt));W.destroyBody(o.body);tito.setAwake(true);objs.forEach(x=>x.body?.setAwake(true))}revisa();aguarda(true)}
-// Reiniciar guarda la partida entera hasta el siguiente trazo: si fue sin querer, Deshacer la devuelve tal como estaba
+// Restart keeps the whole game until the next stroke: if it was an accident, Undo brings it back just as it was
 let guardado=null;
 function reinicia(){const g=estado==='juega'&&objs.length?{W,tito,objs,bolts,trazos,fallos,pista,act,espera,finos,gomas,barcas,botes,cuerpo:L.cuerpo}:guardado;carga(nv);guardado=g}
 function recupera(){if(!guardado)return;({W,tito,objs,bolts,trazos,fallos,pista,act,espera,finos,gomas,barcas,botes,cuerpo:L.cuerpo}=guardado);guardado=null;sigue=null;quieto=0;cambio=[reloj,fallos];objs.forEach(o=>o.body&&sprite(o));$('voz').textContent=dice()}
-// Quien ha pedido ayuda y tiene dibujos en medio no puede ganar aunque siga bien la pista: el robot le dice que borre primero.
-// aviso: 0 no hace falta, 1 se está viendo, 2 el niño ha pedido la pista de todos modos (vuelve a 0 con el siguiente trazo)
-let aviso=0,todo=false,veces=0; // todo: hay que borrarlos todos, porque no se sabe cuál falla o porque ya se avisó y borrar solo lo que estorbaba no bastó
+// A player who asked for help and has drawings in the way cannot win even by following the hint well: the robot says to erase first.
+// aviso: 0 not needed, 1 on screen, 2 the child asked for the hint anyway (goes back to 0 with the next stroke)
+let aviso=0,todo=false,veces=0; // todo ("all"): every drawing must go, because we cannot tell which one fails or because the warning was already given and erasing only what was in the way was not enough
 const esRoca=s=>s.length>9,dice=()=>aviso===1?'Erase first!':!pista?L.di:pista<2?L.pi:'Draw on the dots!';
 function avisa(v){aviso=v;if(v===1)veces++;else if(!objs.some(enMedio))veces=0;$('deshacer').classList.toggle('mira',v===1);$('voz').textContent=dice()}
 const puntos=o=>o.p.map(z=>{const q=o.body.getWorldPoint(V(...z));return[q.x,q.y]});
-const cubre=(p,s)=>s.every(q=>p.some(z=>dist(z,q)<.9)); // la línea p pasa por toda la línea de puntos s
-// Está en el camino lo que queda entre la salida y el cohete y no se ha caído por un hueco
+const cubre=(p,s)=>s.every(q=>p.some(z=>dist(z,q)<.9)); // line p covers the whole dotted line s
+// Anything between the start and the rocket that has not fallen down a gap is on the path
 function enMedio(o){if(!o.body)return false;const x=[L.tito,L.meta,...L.sol.flat()].map(z=>z[0]),a=Math.min(...x)-.8,b=Math.max(...x)+.8;return puntos(o).some(z=>z[1]<9.5&&z[0]>a&&z[0]<b)}
-// Estorba lo que está en el camino y no coincide con la solución: una línea que no sigue los puntos de punta a punta o algo cerrado que no está donde va la roca
+// In the way: anything on the path that does not match the solution, such as a line that does not follow the dots from end to end or a closed shape that is not where the rock goes
 function estorba(o){if(!enMedio(o))return false;const p=puntos(o),c=o.body.getPosition();
   return!L.sol.some(s=>esRoca(s)?o.cer&&s.every(q=>dist(q,[c.x,c.y])<1.300):!o.cer&&cubre(p,s)&&p.every(z=>s.some((q,i)=>i&&pSeg(z,s[i-1],q)<.9)))}
-// Solo cuenta si ha tenido tiempo de funcionar: lleva 4 s ahí y el dino está parado o ha vuelto a caer, o lleva 10 s.
-// Sin nada que estorbe, también hay atasco si sobran trazos o si, con todas las líneas de puntos hechas, el dino cae dos veces o pasa 25 s sin llegar
-let cambio=[0,0]; // hora y caídas al dibujar, al borrar o al soltar al dino
+// It only counts if it has had time to work: it has been there for 4 s and the dino is still or has fallen again, or it has been there for 10 s.
+// With nothing in the way, the player is also stuck if there are extra strokes or if, with every dotted line drawn, the dino falls twice or goes 25 s without arriving
+let cambio=[0,0]; // time and falls when drawing, erasing or releasing the dino
 function atasco(){const v=tito.getLinearVelocity(),para=Math.hypot(v.x,v.y)<.12,hay=objs.filter(enMedio),o=hay.filter(o=>reloj-o.t0>4&&(fallos>o.f||!espera&&(para||reloj-o.t0>10))),mal=o.some(estorba);
   todo=!!o.length&&(mal?veces>0:hay.length>L.sol.length||pista>L.sol.length&&!faltan()&&(fallos-cambio[1]>1||reloj-cambio[0]>25));return todo||mal}
 function revisa(){if(aviso&&!objs.some(todo?enMedio:estorba))avisa(0);else if(pista&&!aviso&&atasco())avisa(1)}
-// Con los puntos a la vista, el dino espera en la salida hasta que haya un trazo por cada línea de puntos: si rueda mientras se dibuja, corta el trazo.
-// Vale cualquier trazo que quede en el camino, aunque esté torcido, o uno largo que pase por varias. No cuentan los que ya estorbaban al salir los puntos (viejo).
+// With the dots in view, the dino waits at the start until there is a stroke for each dotted line: if it rolls while the child draws, it cuts the stroke.
+// Any stroke on the path counts, even a wobbly one, or a long one that covers several lines. Strokes already in the way when the dots appeared (viejo) do not count.
 let espera=false;
 const faltan=()=>objs.filter(o=>!o.viejo&&enMedio(o)).length<pista-1&&!L.sol.slice(0,pista-1).every(s=>objs.some(o=>o.body&&cubre(puntos(o),s)));
-// Donde no rueda solo no hace falta esperar, pero al borrar vuelve a la salida: a medio camino también la cortaría.
+// Where it does not roll by itself there is no need to wait, but erasing sends it back to the start: halfway along it would cut the line too.
 function aguarda(borrado){if(espera||pista<2||!L.rueda&&!borrado||!faltan())return;const t=tito.getPosition();if(Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.3)nube(t.x,t.y);nace();quieto=0;if(L.rueda){tito.setActive(false);espera=true}}
 function paso(){reloj+=1/60;let rodando=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching())rodando=true;const p0=tito.getPosition().clone(),v0=tito.getLinearVelocity().clone();W.step(1/60,8,4);if(rodando)impulso(p0,v0);cruje();bota();flota();navega();cruzaPuerta();const t=tito.getPosition();if(estado!=='juega')return;
   const [mx,my]=L.meta;if(Math.abs(t.x-mx)<.7&&t.y>my-1.9&&t.y<my+.1){estado='gana';tWin=0;W.destroyBody(tito);tito={getPosition:()=>V(mx,my-1),getAngle:()=>0};
@@ -422,24 +422,24 @@ function paso(){reloj+=1/60;let rodando=false;for(let c=tito.getContactList();c;
   if(pista&&(reloj*2|0)!==((reloj-1/60)*2|0))revisa();
   objs.filter(o=>o.body&&o.body.getPosition().y>30).forEach(o=>o.body.setActive(false))}
 let quieto=0,apoyos=0;
-// Personajes: ['ninja'|'rana',x,y,vx,vy] lanzan · ['elefante',x,y,largo,fuerza] sopla · ['tigre',x,y] no se puede tocar
+// Characters: ['ninja'|'rana',x,y,vx,vy] launch · ['elefante',x,y,length,force] blows · ['tigre',x,y] must not be touched
 let act={};
 function seres(t){let malo=false;(L.s||[]).forEach(([k,x,y,a,b],i)=>{const dx=t.x-x,dy=t.y-y,v=tito.getLinearVelocity();
   if(k==='pez'){if(Math.abs(dx)<.9&&dy>-.88&&dy<.9){act[i]=reloj;malo=true}}
   else if(k==='tigre'){if(Math.abs(dx)<1.250&&dy>-1.450&&dy<.3){act[i]=reloj;malo=true}}
   else if(k==='elefante'){if(dx>.2&&dx<a&&dy>-2.600&&dy<.3&&v.x<7){act[i]=reloj;tito.setLinearVelocity(V(v.x+b/60,v.y))}}
   else if(Math.abs(dx)<.8&&dy>-1.600&&dy<.2&&!(reloj-act[i]<.6)){act[i]=reloj;nube(t.x,t.y+.3);tito.setLinearVelocity(V(a,b));tito.setAngularVelocity(a/R)}});return malo}
-// Al cambiar de pendiente (pie de una rampa) el choque se comería la velocidad: se conserva casi toda la energía
+// When the slope changes (foot of a ramp) the collision would eat the speed: almost all the energy is conserved
 function impulso(p0,v0){const s0=Math.hypot(v0.x,v0.y);if(s0<1)return;const v=tito.getLinearVelocity(),s1=Math.hypot(v.x,v.y);if(s1<.3||(v.x*v0.x+v.y*v0.y)/(s0*s1)<.35)return;
   let ok=false,hie=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching()){if(gomas.some(g=>g.body===c.other)||barcas.some(b=>b.body===c.other)||(L.burbujas||[]).some(([a,b,y,z])=>p0.x>a&&p0.x<b&&p0.y>y&&p0.y<z)||(L.agua||[]).some(([a,b,y])=>p0.x>a&&p0.x<b&&p0.y+R>y))return;const o=objs.find(o=>o.body===c.other);if(o&&o.cer)return;ok=true;if(L.hielo&&c.other===L.cuerpo)hie=true}if(!ok)return;
   const meta=.985*Math.sqrt(Math.max(0,s0*s0+(hie?2:1.330)*(L.g||10)*(tito.getPosition().y-p0.y)));
   if(s1<meta*.985&&Math.abs(v.x)>.3){const k=meta/s1;tito.setLinearVelocity(V(v.x*k,v.y*k));if(!hie)tito.setAngularVelocity(v.x*k/R)}}
-function vuelve(t){ // El dino vuelve a la salida y se retiran las rocas que ya han rodado
+function vuelve(t){ // The dino goes back to the start and rocks that have already rolled are removed
   nube(t.x,Math.min(t.y,9.5));fallos++;quieto=0;
   objs=objs.filter(o=>{if(!o.cer||o.fijo||!o.body||barcas.some(b=>pisa(b,o)))return true;const p=o.body.getPosition();if(Math.hypot(p.x-o.x0,p.y-o.y0)<1.200)return true;nube(p.x,p.y);bolts=bolts.filter(b=>b.b!==o.body);W.destroyBody(o.body);return false});objs=objs.filter(o=>!o.bolt||bolts.includes(o.bolt));trazos=objs.length;nace();aguarda()}
 function nube(x,y,n=12){for(let i=0;i<n;i++)polvo.push({x,y,a:Math.random()*TAU,v:1+Math.random()*2,t:0})}
 
-/* ---------- DIBUJO ---------- */
+/* ---------- DRAWING ---------- */
 const cv=$('lienzo'),X=cv.getContext('2d'),bg=document.createElement('canvas');let sem=1,E=50,ox=0,oy=0,DPR=1,cw=0,ch=0;
 const TINTA='#3a1d3f';
 const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
@@ -447,7 +447,7 @@ function mide(){DPR=Math.min(devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight
 const mundo=(c,q=1)=>c.setTransform(E*DPR*q,0,0,E*DPR*q,ox*DPR*q,oy*DPR*q);
 const NT=256;function ruido(n){const g=Array.from({length:n*n},()=>az()),o=new Float32Array(NT*NT),k=n/NT;for(let y=0;y<NT;y++)for(let x=0;x<NT;x++){const X=x*k,Y=y*k,i=X|0,j=Y|0,f=X-i,h=Y-j,u=f*f*(3-2*f),v=h*h*(3-2*h),a=g[j*n+i],b=g[j*n+(i+1)%n],c=g[(j+1)%n*n+i],d=g[(j+1)%n*n+(i+1)%n];o[y*NT+x]=(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}return o}
 const N1=ruido(9),N2=ruido(9),N3=ruido(40),N4=ruido(40),GN=(()=>{const a=ruido(128),b=ruido(74),o=new Float32Array(NT*NT);for(let y=0;y<NT;y++)for(let x=0;x<NT;x++){const i=y*NT+x;o[i]=a[i]*.55+b[i]*.45+.17*Math.sin((x*17+y*13)/NT*TAU+N1[i]*7)}return o})();
-// Convierte un dibujo plano en cera: bordes temblorosos, contorno repasado y grano de papel
+// Turns a flat drawing into crayon: shaky edges, retraced outline and paper grain
 function encera(cn,k,{papel=null,f=1,borde=0,temblor=1}={}){const c=cn.getContext('2d'),W=cn.width,H=cn.height,A=c.getImageData(0,0,W,H),s=new Uint32Array(A.data.buffer.slice(0)),S=A.data.slice(0),D=A.data,e=Math.max(1,Math.round(.045*k)),am=.13*k*temblor,q=44/k;
   for(let y=0;y<H;y++){const ny=((y*q|0)&255)*NT;for(let x=0;x<W;x++){const i=ny+((x*q|0)&255);let X=x+(N1[i]-.5)*am+(N3[i]-.5)*am*.55|0,Y=y+(N2[i]-.5)*am+(N4[i]-.5)*am*.55|0;X=X<0?0:X>=W?W-1:X;Y=Y<0?0:Y>=H?H-1:Y;const j=(Y*W+X)*4,d=(y*W+x)*4;let R=S[j],G=S[j+1],B=S[j+2],a=S[j+3];if(!a&&!papel){D[d+3]=0;continue}
     if(borde){const X2=X+e<W?X+e:X,Y2=Y+e<H?Y+e:Y,m=(Y2*W+X)*4,n=(Y*W+X2)*4;if(Math.abs(R-S[m])+Math.abs(G-S[m+1])+Math.abs(B-S[m+2])>54||Math.abs(R-S[n])+Math.abs(G-S[n+1])+Math.abs(B-S[n+2])>54){R*=borde;G*=borde;B*=borde}}
@@ -457,7 +457,7 @@ function encera(cn,k,{papel=null,f=1,borde=0,temblor=1}={}){const c=cn.getContex
 function lamina(w,h,cx,cy,pinta,op){const s=document.createElement('canvas'),k=E*Math.min(DPR,1.750);s.width=Math.ceil(w*k);s.height=Math.ceil(h*k);const c=s.getContext('2d',{willReadFrequently:true});c.setTransform(k,0,0,k,cx*k,cy*k);pinta(c);encera(s,k,op);return{s,w,h,cx,cy}}
 const pon=(c,l,x,y,a=0)=>{c.save();c.translate(x,y);if(a)c.rotate(a);c.drawImage(l.s,-l.cx,-l.cy,l.w,l.h);c.restore()};
 const trz=(c,col,w,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';linea(c,p);c.stroke()};
-const FIG={ // miran a la derecha, pies en (0,0); el pez globo, con el centro en (0,-.6)
+const FIG={ // facing right, feet at (0,0); the puffer fish, centred at (0,-.6)
 pez(c){const y=-.6;c.strokeStyle=TINTA;c.lineCap='round';c.lineWidth=.12;c.beginPath();for(let i=0;i<16;i++){const a=i/16*TAU;c.moveTo(.4*Math.cos(a),y+.4*Math.sin(a));c.lineTo(.8*Math.cos(a),y+.74*Math.sin(a))}c.stroke();c.fillStyle='#ff9a2e';c.beginPath();c.moveTo(-.45,y);c.lineTo(-1,y-.35);c.lineTo(-.88,y);c.lineTo(-1,y+.35);c.fill();ov(c,0,y,.62,.57,TINTA);ov(c,0,y,.54,.49,'#ffd23f');ov(c,.03,y+.2,.42,.27,'#fff6ea');for(const x of[-.1,.3]){ov(c,x,y-.13,.15,.18,'#fff');ov(c,x+.03,y-.1,.07,.1,TINTA)}trz(c,TINTA,.08,[-.27,y-.38],[.02,y-.3]);trz(c,TINTA,.08,[.46,y-.38],[.22,y-.3]);c.strokeStyle=TINTA;c.lineWidth=.08;c.beginPath();c.arc(.12,y+.26,.12,Math.PI*1.1,Math.PI*1.9);c.stroke()},
 ninja(c){const T='#2f3558',J='#ff4b3e';trz(c,TINTA,.5,[-.1,-.75],[-.35,-.1]);trz(c,TINTA,.5,[.05,-.85],[.85,-.7]);trz(c,T,.36,[-.1,-.75],[-.35,-.12]);trz(c,T,.36,[.05,-.85],[.82,-.7]);trz(c,TINTA,.86,[-.05,-1.1],[-.05,-.85]);trz(c,T,.7,[-.05,-1.1],[-.05,-.85]);trz(c,J,.16,[-.38,-.85],[.3,-.85]);trz(c,TINTA,.4,[-.2,-1.2],[-.7,-1]);trz(c,T,.26,[-.2,-1.2],[-.7,-1]);
   trz(c,J,.16,[-.5,-1.95],[-1.05,-2.15]);trz(c,J,.16,[-.5,-1.95],[-1,-1.8]);ov(c,0,-1.9,.68,.62,TINTA);ov(c,0,-1.9,.58,.52,T);trz(c,'#ffd9b8',.34,[-.2,-1.88],[.38,-1.88]);trz(c,J,.14,[-.5,-2.17],[.5,-2.17]);ov(c,0,-1.88,.09,.12,TINTA);ov(c,.34,-1.88,.09,.12,TINTA)},
@@ -470,7 +470,7 @@ elefante(c){const A='#8fa3c9',B='#b9c8e6';for(const x of[-1.500,-.95,-.35]){trz(
 const LS={};
 let LC,LD,LM,LZ;function laminas(){for(const k in FIG)LS[k]=lamina(4.600,3.200,2.300,2.900,FIG[k],{f:.55,temblor:.45});LC=lamina(3,3.800,1.500,3.500,c=>cohete(c,0,0,false,false),{f:.7,temblor:.5});LD=lamina(3,3.800,1.500,3.500,c=>cohete(c,0,0,false,true),{f:.7,temblor:.5});LM=lamina(1.400,1.400,.7,.7,c=>bola(c,false),{f:.35,temblor:.25});LZ=lamina(1.400,1.400,.7,.7,c=>bola(c,true),{f:.35,temblor:.25})}
 const PT={};function patron(col){if(PT[col])return PT[col];const s=document.createElement('canvas');s.width=s.height=NT;const c=s.getContext('2d');c.fillStyle=col;c.fillRect(0,0,NT,NT);encera(s,44,{f:1.100,temblor:0});const p=X.createPattern(s,'repeat');return PT[col]=p}
-function cera2(c,p,col,g,cerr){ // varias pasadas de cera, como al repasar
+function cera2(c,p,col,g,cerr){ // several passes of crayon, like going over a line
   c.lineCap=c.lineJoin='round';const n=p.length,q=cerr?[...p,p[0]]:p;for(const [d,w,al] of[[0,.86,1],[-.26,.4,.8],[.28,.36,.8],[-.05,.5,.7]]){c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=g*w;c.beginPath();q.forEach((z,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],m=dist(a,b)||1,k=g*(d+(az()-.5)*.16),x=z[0]-(b[1]-a[1])/m*k,y=z[1]+(b[0]-a[0])/m*k;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
   c.globalAlpha=.3;c.strokeStyle='#fff';c.lineWidth=g*.13;c.beginPath();q.forEach((z,i)=>i?c.lineTo(z[0]-g*.12,z[1]-g*.2):c.moveTo(z[0]-g*.12,z[1]-g*.2));c.stroke();c.globalAlpha=1}
 function linea(c,p,cerr){c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));if(cerr)c.closePath()}
@@ -580,7 +580,7 @@ function pinta(dt){X.setTransform(1,0,0,1,0,0);X.drawImage(bg,0,0,cv.width,cv.he
     if(trazo.roca){X.beginPath();X.arc(...ini.p,trazo.roca,0,TAU);X.fill();X.stroke()}else{linea(X,trazo.p);X.stroke();if(trazo.lleno){const q=trazo.p.at(-1);ov(X,q[0],q[1],.2,.2,TINTA)}}}
   polvo=polvo.filter(q=>(q.t+=dt)<.7);for(const q of polvo){X.globalAlpha=1-q.t/.7;ov(X,q.x+Math.cos(q.a)*q.v*q.t,q.y+Math.sin(q.a)*q.v*q.t,.14,.14,'#fff')}X.globalAlpha=1}
 
-/* ---------- CONTROLES ---------- */
+/* ---------- CONTROLS ---------- */
 let dedo=null,ini=null,acum=0,ant=0;
 const pt=e=>[(e.clientX-ox)/E,(e.clientY-oy)/E];
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(dedo!==null||estado!=='juega')return;dedo=e.pointerId;try{cv.setPointerCapture(dedo)}catch(_){}
@@ -597,16 +597,16 @@ $('ceras').innerHTML=CERAS.map((c,i)=>`<button aria-pressed="${!i}" aria-label="
 $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=reinicia;$('rep').onclick=()=>carga(nv);
 $('robot').onclick=()=>{if(estado!=='juega')return;if(!aviso&&atasco()){pista=pista||1;return avisa(1)}if(pista===1)objs.forEach(o=>o.viejo=estorba(o));pista=Math.min(pista+1,L.sol.length+1);avisa(aviso?2:0);aguarda()};
 $('sigue').onclick=()=>siguiente()?viaja(nv+1):verMundos();
-/* ---------- PANTALLAS ----------
-   portada > mundos > niveles de un mundo > juego. Al ganar el último nivel que faltaba en un mundo sale la fiesta. La partida a medias se conserva hasta cargar otro nivel. */
+/* ---------- SCREENS ----------
+   title > worlds > levels of a world > game. Winning the last missing level of a world shows the party. An unfinished game is kept until another level is loaded. */
 const PANTALLAS=['portada','mundos','lista','fiesta'],tapado=()=>[...PANTALLAS,'hola','privacidad'].some(i=>!$(i).hidden);
 function ver(id){for(const p of PANTALLAS)$(p).hidden=p!==id;$('fin').hidden=true}
 const aMedias=()=>L&&estado==='juega',pendiente=()=>Math.max(0,NIV.findIndex((_,i)=>!est(i)));
 const estrella=(e,al=1)=>`<svg width="30" height="29" viewBox="0 0 48 46" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" fill="${e===2?'#ffd23f':e?'#fff':'none'}" opacity="${al}"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg>`;
 const ganados=m=>{const v=NIV.flatMap((n,i)=>n.m===m?[est(i)]:[]);return`<span class="n">${estrella(v.every(e=>e===2)?2:1)}${v.filter(e=>e).length}/${v.length}</span>`};
 function verPortada(){cielo('portada',true);$('quien').textContent=nombre||'Name';ver('portada')}
-// El universo 2 se abre al superar todos los niveles del 1
-let uni=0;const BASE=NIV.filter(n=>!uniDe(n.m)).length,superados=()=>NIV.filter((n,i)=>!uniDe(n.m)&&est(i)).length,PRUEBA=location.hash==='#prueba',abierto=()=>PRUEBA||superados()===BASE; // #prueba: solo lo pone el APK de prueba
+// Universe 2 opens when every level of universe 1 is won
+let uni=0;const BASE=NIV.filter(n=>!uniDe(n.m)).length,superados=()=>NIV.filter((n,i)=>!uniDe(n.m)&&est(i)).length,PRUEBA=location.hash==='#prueba',abierto=()=>PRUEBA||superados()===BASE; // #prueba: only set by the test APK
 const CANDADO=`<svg viewBox="0 0 30 30" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M9 14V9a6 6 0 0 1 12 0v5"/><rect x="5" y="13" width="20" height="14" rx="3" fill="#ffd23f"/><path d="M15 18v4"/></svg>`;
 const siguiente=()=>nv+1<NIV.length&&uniDe(NIV[nv+1].m)===uniDe(NIV[nv].m);
 function verMundos(){const a=NIV[aMedias()?nv:pendiente()].m,p=$('puerta'),ab=abierto(),otro=uni?'Universe 1':'Universe 2';if(!ab)uni=0;cielo('mundos',false);
@@ -614,7 +614,7 @@ function verMundos(){const a=NIV[aMedias()?nv:pendiente()].m,p=$('puerta'),ab=ab
   p.onclick=ab?()=>cruzaUniverso(1-uni):()=>{if(p.animate&&!quietud())p.animate([0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),{duration:350})};
   const mios=MUNDOS.filter((_,m)=>uniDe(m)===uni).length;$('planetas').style.gridTemplateColumns=mios<5?`repeat(${mios},minmax(0,${Math.round(cw*.2)}px))`:'';
   $('planetas').replaceChildren(...MUNDOS.flatMap((w,m)=>{if(uniDe(m)!==uni)return[];const b=document.createElement('button');b.innerHTML=`<span>${w.n}</span>${ganados(m)}`;b.prepend(planeta(m));if(m===a)b.className='aqui';b.onclick=()=>verNiveles(m);return b}));ver('mundos')}
-let porCelebrar=null; // mundo recién terminado; se guarda hasta que se ve la fiesta
+let porCelebrar=null; // world just finished; kept until the party is shown
 const faltaEn=m=>NIV.some((n,i)=>n.m===m&&!est(i));
 function celebra(){const m=porCelebrar;porCelebrar=null;uni=uniDe(m);const mios=MUNDOS.map((_,k)=>k).filter(k=>uniDe(k)===uni),p=mios.indexOf(m),sig=[...mios.slice(p+1),...mios.slice(0,p)].find(faltaEn),todo=sig===undefined,v=NIV.flatMap((n,i)=>(todo?uniDe(n.m)===uni:n.m===m)?[est(i)]:[]);
   const [,txt,vuelo,bot,conf]=$('fiesta').children;cielo('fiesta',false);
@@ -631,10 +631,10 @@ function verNiveles(m){if(porCelebrar!==null)return celebra();uni=uniDe(m);let a
   $('lista').style.background=MUNDOS[m].c;
   $('lista').innerHTML=`<div class="t"><button id="cierra">Back</button><h2>${MUNDOS[m].n}</h2>${ganados(m)}</div><div class="g">${NIV.map((n,i)=>n.m===m?`<button data-i="${i}"${i===a?' class="aqui"':''}><b>${i+1}</b>${n.n}${estrella(est(i),est(i)?1:.3)}</button>`:'').join('')}</div>`;
   $('cierra').onclick=verMundos;$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;i===nv&&aMedias()?ver():viaja(i)});ver('lista')}
-// Fondo de la portada y de los mundos; solo se vuelve a pintar si cambia el tamaño
+// Background of the title and worlds screens; only repainted if the size changes
 function cielo(id,conCohete){const cn=$(id).querySelector('canvas'),q=Math.min(DPR,Math.sqrt(1.4e6/(cw*ch))),k=ch/10*q,w=cw/ch*10,o=id==='portada'?0:uni,t=cw+'x'+ch+'u'+o;if(cn.dataset.t===t)return;cn.dataset.t=t;cn.width=cw*q;cn.height=ch*q;
   const c=cn.getContext('2d',{willReadFrequently:true}),g=c.createLinearGradient(0,0,0,10);c.setTransform(k,0,0,k,0,0);sem=77;g.addColorStop(0,o?'#07303f':'#2a1446');g.addColorStop(1,o?'#1f7f86':'#7a3f98');c.fillStyle=g;c.fillRect(0,0,w+1,11);
-  if(o)[[.3,2.2],[.55,1.3]].forEach(([a,y],i)=>cera(c,Array.from({length:50},(_,j)=>[j/49*(w+1),y+6.2*a-1+.7*Math.sin(j*.17+i*2)]),['#2fb5ae','#8fe3dc'][i],.22)); // auroras del universo 2
+  if(o)[[.3,2.2],[.55,1.3]].forEach(([a,y],i)=>cera(c,Array.from({length:50},(_,j)=>[j/49*(w+1),y+6.2*a-1+.7*Math.sin(j*.17+i*2)]),['#2fb5ae','#8fe3dc'][i],.22)); // auroras of universe 2
   for(let i=0;i<90;i++){const r=.02+az()*.045;ov(c,az()*w,az()*9,r,r,'#fff')}
   if(conCohete){ov(c,w-1.4,1.500,.95,.95,'#58c7c2');ov(c,w-1.2,1.700,.7,.7,'#3aa3a8');loma(c,8.700,.3,.5,'#35b56a',-1,w+1);loma(c,9.200,.2,.7,'#2a9a58',-1,w+1);
     const x=w*.74;CERAS.forEach((q,i)=>cera(c,Array.from({length:40},(_,j)=>{const t=j/39;return[-.3+t*(x-1.600),8.900+i*.3-3.500*t*t]}),q,.3));
@@ -647,21 +647,21 @@ function planeta(m){if(PLANETAS[m])return PLANETAS[m];const k=80,cn=PLANETAS[m]=
   ov(c,0,0,r+.07,r+.07,TINTA);ov(c,0,0,r,r,p.t);c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();rayas(c,-r,-r,r,r,p.r,.2,.5,.8);for(const [x,v,q] of[[-.7,.3,.32],[.6,-.2,.24],[.35,.95,.3]])ov(c,x,v,q,q*.7,p.r);c.strokeStyle=p.b;c.lineWidth=.62;c.beginPath();c.arc(0,0,r,Math.PI*1.12,Math.PI*1.88);c.stroke();c.restore();
   if(m===2){c.strokeStyle='#ffb3a0';c.lineWidth=.24;c.beginPath();c.ellipse(0,.1,2.120,.5,-.12,-.35,Math.PI+.35);c.stroke()}
   encera(cn,k,{f:.55,borde:.7,temblor:.6});return cn}
-// Música: empieza con el primer toque y se repite sin corte. En Android, musica.js trae el audio en base64.
-// Al audio le sobra un poco por cada lado: así el bucle no depende de cómo recorte el decodificador de cada móvil.
+// Music: starts with the first touch and loops without a gap. On Android, musica.js holds the audio in base64.
+// The audio has a little extra at each end, so the loop does not depend on how each phone's decoder trims it.
 let mudo=false,fuera=false,son=null;try{mudo=localStorage.getItem('dino-musica')==='0'}catch(_){}
-const botonesSon=document.querySelectorAll('.sonido'),pulsados=()=>botonesSon.forEach(b=>b.setAttribute('aria-pressed',!mudo)); // el de la portada y el de la partida
+const botonesSon=document.querySelectorAll('.sonido'),pulsados=()=>botonesSon.forEach(b=>b.setAttribute('aria-pressed',!mudo)); // the one on the title screen and the one in the game
 function suena(){const on=!mudo&&!fuera&&!document.hidden;pulsados();
   if(son)return void(on?son.resume():son.suspend());
   if(!on||!window.AudioContext)return;son=new AudioContext();const s=document.createElement('script');s.src='musica.js';
   s.onload=()=>{const t=atob(window.MUSICA),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);window.MUSICA=null;
     son.decodeAudioData(b.buffer,a=>{const f=son.createBufferSource(),v=son.createGain();f.buffer=a;f.loop=true;f.loopStart=.1;f.loopEnd=.1+3023981/44100;v.gain.setValueAtTime(0,son.currentTime);v.gain.linearRampToValueAtTime(.45,son.currentTime+2);f.connect(v);v.connect(son.destination);f.start(0,.1);son.lista=a.duration},()=>{})};
   document.head.append(s)}
-window.pausa=v=>{fuera=v;if(son)suena()}; // la llama Android al salir y al volver
+window.pausa=v=>{fuera=v;if(son)suena()}; // called by Android when leaving and coming back
 document.addEventListener('visibilitychange',()=>{if(son)suena()});
 for(const e of['click','pointerup','keydown'])addEventListener(e,()=>{if(!mudo&&(!son||son.state!=='running'))suena()});
 botonesSon.forEach(b=>b.onclick=()=>{mudo=!mudo;try{localStorage.setItem('dino-musica',mudo?'0':'1')}catch(_){}suena()});pulsados();
-// Transición al nivel i. La física espera a que el cohete salga de la pantalla.
+// Transition to level i. Physics waits until the rocket leaves the screen.
 let viajando=false;const quietud=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function estela(){const d=$('viaje').firstChild;if(d.firstChild)return d;
   const w=640,h=360,cn=document.createElement('canvas');cn.width=w;cn.height=h;const c=cn.getContext('2d',{willReadFrequently:true});sem=5;c.scale(40,40);
@@ -674,7 +674,7 @@ function estela(){const d=$('viaje').firstChild;if(d.firstChild)return d;
 function viaja(i){if(viajando)return;if(quietud()||!Element.prototype.animate)return carga(i);
   viajando=true;const d=estela(),mueve=(a,b,ms,f)=>{d.style.transform=b;d.animate([{transform:a},{transform:b}],{duration:ms}).onfinish=f},sig=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
   $('viaje').hidden=false;mueve('translateX(-120%)','none',430,()=>sig(()=>{carga(i);sig(()=>mueve('none','translateX(90%)',330,()=>{$('viaje').hidden=true;viajando=false}))}))}
-// Paso de un universo a otro: el cohete cae en un remolino de ceras y sale en el otro lado
+// Going from one universe to the other: the rocket falls into a crayon swirl and comes out on the other side
 function remolino(){const d=$('agujero');if(d.firstChild)return d;const n=720,cn=document.createElement('canvas');cn.width=cn.height=n;const c=cn.getContext('2d',{willReadFrequently:true});sem=9;c.translate(n/2,n/2);const k=n/20;c.scale(k,k);
   ov(c,0,0,10,10,'#2a1446');for(let b=0;b<10;b++){const borde=(g,r)=>g+b*TAU/10+Math.log(r+.25)*1.500;c.fillStyle=b%2?'#2a1446':CERAS[b/2];c.beginPath();for(let r=0;r<=10;r+=.25){const a=borde(0,r);c.lineTo(r*Math.cos(a),r*Math.sin(a))}for(let r=10;r>=0;r-=.25){const a=borde(TAU/10,r);c.lineTo(r*Math.cos(a),r*Math.sin(a))}c.fill()}
   for(let i=0;i<60;i++){const a=az()*TAU,r=1+az()*8.500;ov(c,r*Math.cos(a),r*Math.sin(a),.07,.07,'#fff')}ov(c,0,0,.8,.8,'#fff6ea');encera(cn,k,{papel:[120,84,170],f:.7,borde:.7,temblor:1});
@@ -682,31 +682,31 @@ function remolino(){const d=$('agujero');if(d.firstChild)return d;const n=720,cn
 function cruzaUniverso(u){if(viajando)return;const llega=()=>{uni=u;verMundos()};if(quietud()||!Element.prototype.animate)return llega();
   viajando=true;const d=remolino(),[g,f]=d.children;d.hidden=false;
   f.animate([{transform:`translate(${-cw*.7}px,${ch*.25}px) rotate(-20deg) scale(1)`},{transform:`translate(${-cw*.16}px,${-ch*.24}px) rotate(20deg) scale(.95)`,offset:.45},{transform:`translate(${cw*.1}px,${ch*.05}px) rotate(200deg) scale(.5)`,offset:.75},{transform:'rotate(540deg) scale(0)'}],{duration:1050,fill:'forwards',easing:'ease-in'});
-  // Gira poco, sin saltos, y tapa la pantalla menos de 1 s: una espiral que gira deprisa marea y hace parpadear cada punto de la pantalla
-  // Gira poco, sin saltos, y tapa la pantalla menos de 1 s: una espiral que gira deprisa marea y hace parpadear cada punto de la pantalla
-  // Gira poco, sin saltos, y tapa la pantalla menos de 1 s: una espiral que gira deprisa marea y hace parpadear cada punto de la pantalla
+  // It turns little, without jumps, and covers the screen for less than 1 s: a fast-turning spiral causes dizziness and makes every point of the screen flicker
+  // It turns little, without jumps, and covers the screen for less than 1 s: a fast-turning spiral causes dizziness and makes every point of the screen flicker
+  // It turns little, without jumps, and covers the screen for less than 1 s: a fast-turning spiral causes dizziness and makes every point of the screen flicker
   g.animate([{transform:'rotate(-120deg) scale(0)'},{transform:'none'}],{duration:1000,easing:'ease-in'});
   setTimeout(()=>{llega();g.style.opacity=0;g.animate([{transform:'none',opacity:1},{transform:'rotate(100deg) scale(2.2)',opacity:0}],{duration:550,easing:'ease-in'});
     setTimeout(()=>{d.hidden=true;g.style.opacity='';f.getAnimations?.().forEach(a=>a.cancel());viajando=false},550)},1050)}
-// La primera vez que se juega se pide el nombre; después sigue lo que se iba a hacer
+// The name is asked for the first time they play; then whatever was about to happen goes on
 let despues=null;const conNombre=f=>()=>{if(nombre===null){despues=f;pide()}else f()};
 uni=uniDe(NIV[pendiente()].m);
 $('jugar').onclick=conNombre(()=>aMedias()?ver():viaja(pendiente()));$('aMundos').onclick=conNombre(verMundos);
 $('aPortada').onclick=verPortada;$('mapa').onclick=()=>verNiveles(L.m);$('quien').onclick=()=>pide();
 $('priv').onclick=()=>{$('privacidad').hidden=false;$('privacidad').scrollTop=0;$('cierraP').focus()};$('cierraP').onclick=()=>{$('privacidad').hidden=true;$('priv').focus()};
 function pide(){$('nombre').value=nombre||'';$('hola').hidden=false;$('nombre').focus()}
-// Botón Atrás de Android: sube una pantalla. Devuelve 0 si hay que salir de la app.
+// Android Back button: goes up one screen. Returns 0 if the app should close.
 window.atras=()=>{if(viajando)return 1;for(const i of['privacidad','hola'])if(!$(i).hidden){$(i).hidden=true;despues=null;return 1}
   if(!$('portada').hidden)return 0;if(!$('mundos').hidden)verPortada();else if(!$('lista').hidden||!$('fiesta').hidden)verMundos();else verNiveles(L.m);return 1};
 $('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.trim().replace(/\s+/g,' ');try{localStorage.setItem('dino-nombre',nombre)}catch(_){}$('nombre').blur();$('hola').hidden=true;$('quien').textContent=nombre||'Name';const f=despues;despues=null;f?.()};
-// Lo que hay que dibujar para el oro, con su nombre: líneas y rocas
+// What to draw for gold, by name: lines and rocks
 const oro=()=>{const r=L.sol.filter(esRoca).length,n=L.sol.length-r;return[n&&`${n} line${n>1?'s':''}`,r&&`${r} rock${r>1?'s':''}`].filter(Boolean).join(', ')+' for gold!'};
 function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':oro();$('sigue').textContent=siguiente()?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
 function bucle(t){const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(tapado()){requestAnimationFrame(bucle);return}if(trazo&&ini&&!ini.tito&&ini.m<.3&&dedo!==null&&t-ini.t0>380&&libre(ini.p=arriba(ini.p)))trazo.roca=Math.min(1.050,.3+(t-ini.t0-380)/1400);if(estado!=='fin'&&!viajando){if(estado==='gana'){reloj+=dt;tWin+=dt;if(tWin>2.300)final()}else{acum+=dt;while(acum>=1/60&&estado==='juega'){acum-=1/60;paso()}}}pinta(dt);requestAnimationFrame(bucle)}
-/* Prueba automática: juego.probar(i) resuelve el nivel i con su propia pista */
+/* Automated test: juego.probar(i) solves level i with its own hint */
 window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,vacias:()=>L.sol.filter(s=>!objs.some(o=>o.body&&(esRoca(s)?o.cer:cubre(puntos(o),s)))),dino:()=>{const t=tito.getPosition();return[t.x,t.y]},nivel:i=>NIV[i],probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
   for(const s of sol){trazo={p:[],l:0};const dx=(Math.random()-.5)*ruido,dy=-Math.random()*ruido;for(let k=1;k<s.length;k++)for(let j=k>1?1:0;j<=12;j++)anade([s[k-1][0]+(s[k][0]-s[k-1][0])*j/12+dx,s[k-1][1]+(s[k][1]-s[k-1][1])*j/12+dy]);const t=trazo;trazo=null;crea(t.p,color);corre(L.rueda?.5:1.200)}
-  let q=0;for(;q<100&&estado==='juega';q++)corre(.3);window.juego.ultimo=objs.at(-1);return{nivel:i+1,gana:estado==='gana',seg:+(q*.3).toFixed(1),caidas:fallos,x:+tito.getPosition().x.toFixed(1)}},carga,nada(i){carga(i);for(let k=0;k<1500&&estado==='juega';k++)paso();return estado==='gana'?'SE GANA SOLO':'ok '+fallos},sobra(i){const s=NIV[i].sol;for(let m=1;m<2**s.length-1;m++){const q=s.filter((_,k)=>m>>k&1);if(this.probar(i,0,q).gana)return`basta con ${q.length} de ${s.length}`}return''},universo2:BASE,forma(p){carga(0);crea(p,color);const o=objs[0];return!o?'nada':o.circulo?'redondo':o.cer?'relleno':'linea'}};
+  let q=0;for(;q<100&&estado==='juega';q++)corre(.3);window.juego.ultimo=objs.at(-1);return{nivel:i+1,gana:estado==='gana',seg:+(q*.3).toFixed(1),caidas:fallos,x:+tito.getPosition().x.toFixed(1)}},carga,nada(i){carga(i);for(let k=0;k<1500&&estado==='juega';k++)paso();return estado==='gana'?'WINS BY ITSELF':'ok '+fallos},sobra(i){const s=NIV[i].sol;for(let m=1;m<2**s.length-1;m++){const q=s.filter((_,k)=>m>>k&1);if(this.probar(i,0,q).gana)return`${q.length} of ${s.length} is enough`}return''},universo2:BASE,forma(p){carga(0);crea(p,color);const o=objs[0];return!o?'nothing':o.circulo?'round':o.cer?'filled':'line'}};
 function arranca(d){mide();if(NIV[d?.nv])carga(d.nv);else verPortada();setTimeout(estela,400);addEventListener('resize',mide);document.fonts?.ready.then(mide);requestAnimationFrame(bucle)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({nv}));
 if(!P)$('voz').textContent='No internet. Ask a grown-up.';

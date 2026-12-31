@@ -1,28 +1,28 @@
-// Lleva la ficha (textos de docs/PLAY_STORE.md e imágenes de docs/ficha) a Google Play con su API oficial.
-// Uso: PLAY_SERVICE_ACCOUNT='<json>' node herramientas/play.mjs [publicar]
-// Sin «publicar» es un ensayo: Google valida los cambios y después se descartan.
+// Sends the listing (texts from docs/PLAY_STORE.md and images from docs/ficha) to Google Play through its official API.
+// Usage: PLAY_SERVICE_ACCOUNT='<json>' node herramientas/play.mjs [publicar]
+// Without "publicar" it is a dry run: Google validates the changes and then they are discarded.
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {createHash, createSign} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
-const APP = 'com.vansid.crayonworlds', IDIOMAS = ['en-US', 'en-GB']; // los dos llevan los mismos textos e imágenes
+const APP = 'com.vansid.crayonworlds', IDIOMAS = ['en-US', 'en-GB']; // both have the same texts and images
 const API = 'https://androidpublisher.googleapis.com', RUTA = `/androidpublisher/v3/applications/${APP}/edits`;
 const TOKEN = 'https://oauth2.googleapis.com/token';
 
 export function textos(md = readFileSync('docs/PLAY_STORE.md', 'utf8')) {
   const lee = (nombre, max) => {
-    const t = md.match(new RegExp(`^${nombre} \\(máximo ${max}\\):\\s*\`\`\`\\n([\\s\\S]*?)\\n\`\`\``, 'm'))?.[1];
-    if (!t) throw new Error(`No encuentro «${nombre}» en docs/PLAY_STORE.md`);
-    if ([...t].length > max) throw new Error(`«${nombre}» tiene ${[...t].length} caracteres y el máximo es ${max}`);
+    const t = md.match(new RegExp(`^${nombre} \\(maximum ${max}\\):\\s*\`\`\`\\n([\\s\\S]*?)\\n\`\`\``, 'm'))?.[1];
+    if (!t) throw new Error(`Cannot find "${nombre}" in docs/PLAY_STORE.md`);
+    if ([...t].length > max) throw new Error(`"${nombre}" has ${[...t].length} characters and the maximum is ${max}`);
     return t;
   };
-  return {title: lee('Nombre', 30), shortDescription: lee('Descripción breve', 80), fullDescription: lee('Descripción completa', 4000)};
+  return {title: lee('Name', 30), shortDescription: lee('Short description', 80), fullDescription: lee('Full description', 4000)};
 }
 
 export function imagenes(d = 'docs/ficha') {
   const capturas = c => {
     const f = existsSync(`${d}/${c}`) ? readdirSync(`${d}/${c}`).filter(f => f.endsWith('.png')).sort() : [];
-    if (f.length < 2 || f.length > 8) throw new Error(`${d}/${c} tiene ${f.length} capturas y Play pide de 2 a 8. Ejecuta herramientas/ficha.mjs`);
+    if (f.length < 2 || f.length > 8) throw new Error(`${d}/${c} has ${f.length} screenshots and Play asks for 2 to 8. Run herramientas/ficha.mjs`);
     return f.map(f => `${d}/${c}/${f}`);
   };
   return {icon: [`${d}/icono-512.png`], featureGraphic: [`${d}/destacada-1024x500.png`],
@@ -34,7 +34,7 @@ async function entra(cuenta, pide) {
   const cuerpo = `${b({alg: 'RS256', typ: 'JWT'})}.${b({iss: cuenta.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher', aud: TOKEN, iat: ya, exp: ya + 3600})}`;
   const firma = createSign('RSA-SHA256').update(cuerpo).sign(cuenta.private_key, 'base64url');
   const r = await pide(TOKEN, {method: 'POST', body: new URLSearchParams({grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${cuerpo}.${firma}`})});
-  if (!r.ok) throw new Error(`Google no acepta la cuenta de servicio (${r.status}): ${await r.text()}`);
+  if (!r.ok) throw new Error(`Google does not accept the service account (${r.status}): ${await r.text()}`);
   return (await r.json()).access_token;
 }
 
@@ -56,37 +56,37 @@ export async function sincroniza({cuenta, ficha, fotos, publica = false, pide = 
       const distintos = Object.keys(ficha).filter(k => (antes[k] ?? '').trim() !== ficha[k]);
       if (distintos.length) {
         await llama('PUT', lista, {json: {...antes, ...ficha, language: idioma}});
-        cambios++; di(`${idioma}, textos: ${distintos.join(', ')}`);
+        cambios++; di(`${idioma}, texts: ${distintos.join(', ')}`);
       }
       for (const [tipo, archivos] of Object.entries(fotos)) {
         const png = archivos.map(f => readFileSync(f)), hay = (await llama('GET', `${lista}/${tipo}`, {vacio: true})).images ?? [];
         if (hay.map(i => i.sha256).join() === png.map(p => createHash('sha256').update(p).digest('hex')).join()) continue;
         if (hay.length) await llama('DELETE', `${lista}/${tipo}`);
-        for (const p of png) await llama('POST', `/upload${lista}/${tipo}?uploadType=media`, {png: p}); // de una en una: así conservan el orden
-        cambios++; di(`${idioma}, imágenes: ${tipo} (${hay.length} antes, ${png.length} ahora)`);
+        for (const p of png) await llama('POST', `/upload${lista}/${tipo}?uploadType=media`, {png: p}); // one at a time, to keep their order
+        cambios++; di(`${idioma}, images: ${tipo} (${hay.length} before, ${png.length} now)`);
       }
     }
-    if (!cambios) return di('La ficha ya está al día.'), 0;
+    if (!cambios) return di('The listing is already up to date.'), 0;
     await llama('POST', `${edicion}:validate`);
     if (publica) {
-      // Si ya hay algo en revisión, falla en vez de cancelarlo (que es lo que haría Google por defecto)
+      // If something is already under review, fail instead of cancelling it (which is what Google would do by default)
       await llama('POST', `${edicion}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`);
       hecho = true;
     }
-    di(publica ? 'Enviado a Google Play.' : 'Ensayo correcto: Google acepta los cambios. No se ha publicado nada.');
+    di(publica ? 'Sent to Google Play.' : 'Dry run passed: Google accepts the changes. Nothing has been published.');
     return cambios;
   } finally {
-    if (!hecho) await llama('DELETE', edicion).catch(e => di(`No se pudo descartar la edición: ${e.message}`));
+    if (!hecho) await llama('DELETE', edicion).catch(e => di(`Could not discard the edit: ${e.message}`));
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const modo = process.argv[2];
-    if (modo && modo !== 'publicar') throw new Error(`No conozco «${modo}». Usa «publicar» o nada`);
-    if (!process.env.PLAY_SERVICE_ACCOUNT) throw new Error('Falta PLAY_SERVICE_ACCOUNT: mira «Conexión con Google Play» en README.md');
+    if (modo && modo !== 'publicar') throw new Error(`Unknown mode "${modo}". Use "publicar" or nothing`);
+    if (!process.env.PLAY_SERVICE_ACCOUNT) throw new Error('PLAY_SERVICE_ACCOUNT is missing: see "Connect to Google Play" in docs/DEVELOPMENT.md');
     let cuenta;
-    try { cuenta = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT); } catch { throw new Error('PLAY_SERVICE_ACCOUNT no es un JSON válido'); }
+    try { cuenta = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT); } catch { throw new Error('PLAY_SERVICE_ACCOUNT is not valid JSON'); }
     await sincroniza({cuenta, ficha: textos(), fotos: imagenes(), publica: modo === 'publicar'});
   } catch (e) { console.error(e.message); process.exit(1); }
 }

@@ -1,34 +1,34 @@
-# Ficha de Google Play
+# Google Play listing
 
-Todo lo que pide Play Console, para copiar y pegar. Los textos de la ficha van en inglés, como el juego.
+Everything Play Console asks for, ready to copy and paste. `herramientas/play.mjs` reads the "Texts" section: keep its format.
 
-## Crear la aplicación
+## Create the app
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Nombre | `Crayon Worlds` |
-| Idioma predeterminado | Inglés (Estados Unidos), en-US; se añade inglés (Reino Unido), en-GB |
-| Aplicación o juego | Juego |
-| Gratis o de pago | Gratis (después no se puede pasar a de pago) |
-| Identificador | `com.vansid.crayonworlds` (lo fija el primer AAB y ya no cambia) |
+| Name | `Crayon Worlds` |
+| Default language | English (United States), en-US; English (United Kingdom), en-GB, is added |
+| App or game | Game |
+| Free or paid | Free (it cannot become paid later) |
+| Application ID | `com.vansid.crayonworlds` (set by the first AAB; it never changes) |
 
-## Textos
+## Texts
 
-Los mismos en los dos idiomas de la ficha, en-US y en-GB: no hay ninguna palabra que se escriba distinto. Si añades una (color/colour, favorite/favourite), busca otra que valga para ambos. `herramientas/play.mjs` envía los dos.
+The same in both listing languages, en-US and en-GB: no word is spelled differently. If you add one (color/colour, favorite/favourite), find another that works for both. `herramientas/play.mjs` sends both.
 
-Nombre (máximo 30):
+Name (maximum 30):
 
 ```
 Crayon Worlds
 ```
 
-Descripción breve (máximo 80):
+Short description (maximum 80):
 
 ```
 Draw with crayons! Your lines become real and help a dino reach its rocket.
 ```
 
-Descripción completa (máximo 4000):
+Full description (maximum 4000):
 
 ```
 Draw a line. Watch it become real. Help a little dino roll to its rocket!
@@ -66,65 +66,65 @@ SAFE AND CALM
 Pick a crayon and start drawing!
 ```
 
-## Imágenes
+## Images
 
-Se generan con `npm run preparar && node herramientas/ficha.mjs` (necesita Chromium de Playwright). Las capturas no se guardan en el repositorio porque pesan mucho.
+They are generated with `npm run preparar && node herramientas/ficha.mjs` (needs Playwright's Chromium). The store screenshots are not kept in the repository because they are very large.
 
-| Campo | Archivo |
+| Field | File |
 |---|---|
-| Icono, 512 x 512 | `docs/ficha/icono-512.png` |
-| Gráfico de funciones, 1024 x 500 | `docs/ficha/destacada-1024x500.png` |
-| Capturas de teléfono | `docs/ficha/movil/`, en orden |
-| Capturas de tablet de 7" | `docs/ficha/tablet-7/`, en orden |
-| Capturas de tablet de 10" | `docs/ficha/tablet-10/`, en orden |
-| Vídeo | Vacío |
+| Icon, 512 x 512 | `docs/ficha/icono-512.png` |
+| Feature graphic, 1024 x 500 | `docs/ficha/destacada-1024x500.png` |
+| Phone screenshots | `docs/ficha/movil/`, in order |
+| 7" tablet screenshots | `docs/ficha/tablet-7/`, in order |
+| 10" tablet screenshots | `docs/ficha/tablet-10/`, in order |
+| Video | Empty |
 
-## Configuración de la tienda
+## Store settings
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Categoría | Puzles |
-| Etiquetas | Las que ofrezca Play sobre puzles, física, dibujo y un jugador |
-| Correo | `vansidgg@gmail.com` (el mismo que en la política de privacidad) |
-| Teléfono | Vacío |
-| Sitio web | `https://github.com/mllagostera/crayon-worlds` |
+| Category | Puzzle |
+| Tags | Whichever Play offers about puzzles, physics, drawing and single player |
+| Email | `vansidgg@gmail.com` (the same as in the privacy policy) |
+| Phone | Empty |
+| Website | `https://github.com/mllagostera/crayon-worlds` |
 
-## Contenido de la aplicación
+## App content
 
-| Declaración | Respuesta |
+| Declaration | Answer |
 |---|---|
-| Política de privacidad | `https://github.com/mllagostera/crayon-worlds/blob/main/docs/PRIVACY.md` |
-| Acceso a la aplicación | Todas las funciones están disponibles sin acceso especial |
-| Anuncios | No contiene anuncios |
-| Público objetivo | Solo 6-8 años. Es un juego para niños: se aplica la política para familias |
-| Seguridad de los datos | No se recopilan ni se comparten datos |
-| ID de publicidad | No se usa |
-| Aplicación de noticias, gubernamental, financiera o de salud | No |
+| Privacy policy | `https://github.com/mllagostera/crayon-worlds/blob/main/docs/PRIVACY.md` |
+| App access | All functionality is available without special access |
+| Ads | Contains no ads |
+| Target audience | Ages 6-8 only. It is a children's game: the Families policy applies |
+| Data safety | No data is collected or shared |
+| Advertising ID | Not used |
+| News, government, financial or health app | No |
 
-El nombre y las estrellas se quedan en el dispositivo, y lo que solo se trata en el dispositivo no hay que declararlo. La copia de seguridad de Android va a la cuenta del propio usuario.
+The name and the stars stay on the device, and data processed only on the device does not have to be declared. Android backup goes to the user's own account.
 
-### Clasificación de contenido
+### Content rating
 
-Categoría: juego. Correo: `vansidgg@gmail.com`.
+Category: game. Email: `vansidgg@gmail.com`.
 
-| Tema | Respuesta |
+| Topic | Answer |
 |---|---|
-| Violencia | Solo leve y de dibujos animados: un ninja lanza al dino por el aire de una patada, y con la lava, los erizos, el pez globo o el tigre se vuelve al inicio. Nadie sufre daños |
-| Sangre, miedo, sexo, lenguaje malsonante, drogas o juego de azar | No |
-| Interacción entre usuarios o contenido compartido | No |
-| Ubicación compartida | No |
-| Compras digitales | No |
+| Violence | Only mild cartoon violence: a ninja kicks the dino through the air, and touching the lava, the sea urchins, the puffer fish or the tiger sends it back to the start. Nobody gets hurt |
+| Blood, fear, sex, bad language, drugs or gambling | No |
+| User interaction or shared content | No |
+| Location sharing | No |
+| Digital purchases | No |
 
-## Lanzamiento
+## Release
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Países | Todos |
-| Canal | Primero, prueba interna |
-| Archivo | `aab-para-play`, que genera GitHub al publicar una etiqueta `v*` |
-| Firma | Firma de aplicaciones de Play |
+| Countries | All |
+| Track | Internal testing first |
+| File | `aab-para-play`, built by GitHub when a `v*` tag is published |
+| Signing | Play App Signing |
 
-Notas de la versión (máximo 500):
+Release notes (maximum 500):
 
 ```
 <en-US>

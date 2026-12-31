@@ -1,11 +1,11 @@
-name: Ficha de Google Play
+name: Google Play listing
 
-# Se lanza a mano desde Actions. Por defecto es un ensayo que no publica nada.
+# Launched by hand from Actions. By default it is a dry run that publishes nothing.
 on:
   workflow_dispatch:
     inputs:
       publicar:
-        description: Enviar los cambios a Google Play (sin marcar, solo ensayo)
+        description: Send the changes to Google Play (unticked, dry run only)
         type: boolean
         default: false
 
@@ -17,7 +17,7 @@ concurrency: ficha-play
 jobs:
   ficha:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04 # Playwright 1.56 no admite Ubuntu 26.04 (ubuntu-latest)
+    runs-on: ubuntu-24.04 # Playwright 1.56 does not support Ubuntu 26.04 (ubuntu-latest)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,7 +29,7 @@ jobs:
       - run: node herramientas/ficha.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: imagenes-de-la-ficha, path: docs/ficha}
-      - name: Enviar o ensayar
+      - name: Send or dry run
         env:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
           MODO: ${{ inputs.publicar && 'publicar' || '' }}

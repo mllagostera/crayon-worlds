@@ -1,4 +1,4 @@
-// Reloj de mentira: cada fotograma dura lo mismo en cualquier ordenador, también en las animaciones de CSS
+// Fake clock: every frame lasts the same on any computer, CSS animations included
 export function reloj() {
   localStorage.setItem('dino-nombre', '');
   let t = 0, cola = [];
