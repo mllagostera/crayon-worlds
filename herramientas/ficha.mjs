@@ -1,5 +1,6 @@
 // Genera las imágenes de la ficha de Google Play en docs/ficha: icono, imagen destacada y capturas.
 // Uso: npm run preparar && node herramientas/ficha.mjs
+// Con «readme» genera solo las capturas del README, en docs/readme (JPEG pequeños, estas sí se guardan en el repositorio).
 import {chromium} from 'playwright';
 import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -104,8 +105,32 @@ const capturas = async (carpeta, w, h, dpr) => {
     console.log(carpeta, i + 1, r.join(' '));
   }
 };
+
+// Capturas del README: portada, mapa de mundos, los tres pasos de una partida y un nivel de cada mundo
+const readme = async () => {
+  const R = 'docs/readme';
+  mkdirSync(R, {recursive: true});
+  const p = await abre(960, 540, 1);
+  const foto = async nombre => { await p.waitForTimeout(400); await p.screenshot({path: `${R}/${nombre}.jpg`, type: 'jpeg', quality: 82}); };
+  await foto('cover');
+  await p.evaluate(() => verMundos());
+  await foto('worlds');
+  const escena = async (nombre, i, t, s, fin = 'juega') => {
+    const r = await p.evaluate(([i, t, s]) => arte.escena(i, t, s), [i, t, s]);
+    if (r[0] !== fin) throw new Error(`Nivel ${i + 1}: ${r}`);
+    await foto(nombre);
+    console.log(nombre, i + 1, r.join(' '));
+  };
+  await p.evaluate(() => ver('juego'));
+  await escena('step-1', 1, 0, .1);
+  await escena('step-2', 1, 1, 1);
+  await escena('step-3', 1, 1, 20, 'gana');
+  for (const [nombre, i, t, s] of [['dinos', 2, 1, 1.5], ['robots', 12, 1, 1.5], ['space', 28, 2, 5], ['ninjas', 30, 1, 2], ['jungle', 47, 1, 2],
+    ['ice', 53, 2, 1.5], ['candy', 60, 1, 1.5], ['ocean', 72, 1, 2], ['volcano', 80, 1, 1.5], ['magic', 90, 1, .6]]) await escena(nombre, i, t, s);
+};
 try {
-  await Promise.all([icono(), destacada(), capturas('movil', 960, 540, 2), capturas('tablet-7', 1280, 720, 1.5), capturas('tablet-10', 1422, 800, 1.8)]);
+  if (process.argv[2] === 'readme') await readme();
+  else await Promise.all([icono(), destacada(), capturas('movil', 960, 540, 2), capturas('tablet-7', 1280, 720, 1.5), capturas('tablet-10', 1422, 800, 1.8)]);
 } finally {
   await nav.close();
 }

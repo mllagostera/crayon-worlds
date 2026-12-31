@@ -26,6 +26,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - `npm run probar`: obligatorio tras tocar niveles, física, el nombre, animaciones, colores o sonido (ejecuta antes `preparar`).
 - `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: riesgos para la salud según WCAG 2.2, BT.1702 y EBU R 128. Si salta, corrige el juego; no subas el umbral. Si cambias un medidor, comprueba que sigue detectando los controles.
 - `node herramientas/play.mjs [publicar]`: lleva la ficha a Google Play; sin `publicar`, solo ensaya. Se lanza desde el flujo «Ficha de Google Play». Lee los textos de `docs/PLAY_STORE.md`: no cambies el formato «Campo (máximo N):» y bloque.
+- `node herramientas/ficha.mjs readme`: rehace las capturas del README (`docs/readme`). El README va entero en inglés.
 - `cd android && ./gradlew assembleDebug`
 
 ## Cómo funciona `web/index.html`
