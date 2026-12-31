@@ -1,4 +1,4 @@
-// Generates the Google Play listing images in docs/ficha: icon, feature graphic and screenshots.
+// Generates the Google Play listing images in docs/ficha: icon, feature graphic and screenshots in every language.
 // Usage: npm run preparar && node herramientas/ficha.mjs
 // With "readme" it only generates the README screenshots, in docs/readme (small JPEGs; these are kept in the repository).
 import {chromium} from 'playwright';
@@ -37,9 +37,9 @@ copyFileSync(`${A}/planck.min.js`, join(tmp, 'planck.min.js'));
 const letra = html.match(/<style>(@font-face.*?)<\/style>/s)[1];
 mkdirSync(D, {recursive: true});
 const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
-const abre = async (width, height, deviceScaleFactor) => {
+const abre = async (width, height, deviceScaleFactor, lang = 'en') => {
   const p = await (await nav.newContext({viewport: {width, height}, deviceScaleFactor, offline: true})).newPage();
-  await p.addInitScript(() => { try { localStorage.setItem('dino-nombre', ''); } catch {} });
+  await p.addInitScript(lang => { try { localStorage.setItem('dino-nombre', ''); localStorage.setItem('dino-language', lang); } catch {} }, lang);
   await p.goto(pathToFileURL(join(tmp, 'index.html')).href);
   await p.waitForFunction(() => window.juego);
   await p.evaluate(() => document.fonts.ready);
@@ -94,9 +94,9 @@ const destacada = async () => {
 
 // [level, strokes drawn, seconds of play]. Google allows 8 screenshots at most per device type
 const ESCENAS = JSON.parse(process.env.ESCENAS || 'null') || [[2, 1, 1.5], [12, 1, 1.5], [28, 2, 5], [30, 1, 2], [47, 1, 2], [60, 1, 1.5], [80, 1, 1.5], [90, 1, .6]];
-const capturas = async (carpeta, w, h, dpr) => {
+const capturas = async (carpeta, w, h, dpr, lang) => {
   mkdirSync(`${D}/${carpeta}`, {recursive: true});
-  const p = await abre(w, h, dpr);
+  const p = await abre(w, h, dpr, lang);
   for (const [n, [i, t, s]] of ESCENAS.entries()) {
     const r = await p.evaluate(([i, t, s]) => arte.escena(i, t, s), [i, t, s]);
     if (r[0] !== 'juega') throw new Error(`Level ${i + 1}: ${r}`);
@@ -130,7 +130,11 @@ const readme = async () => {
 };
 try {
   if (process.argv[2] === 'readme') await readme();
-  else await Promise.all([icono(), destacada(), capturas('movil', 960, 540, 2), capturas('tablet-7', 1280, 720, 1.5), capturas('tablet-10', 1422, 800, 1.8)]);
+  else {
+    await Promise.all([icono(), destacada()]);
+    for (const [lang, folder] of [['en', ''], ['es', 'es/'], ['ca', 'ca/']]) // English at the root of docs/ficha
+      await Promise.all([capturas(`${folder}movil`, 960, 540, 2, lang), capturas(`${folder}tablet-7`, 1280, 720, 1.5, lang), capturas(`${folder}tablet-10`, 1422, 800, 1.8, lang)]);
+  }
 } finally {
   await nav.close();
 }

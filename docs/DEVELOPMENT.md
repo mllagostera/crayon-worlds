@@ -30,6 +30,7 @@ npm run preparar && node herramientas/ficha.mjs readme
 | `herramientas/ficha.mjs` | Generates the store images and the README screenshots |
 | `herramientas/play.mjs` | Sends the store listing to Google Play through its official API |
 | `docs/PLAY_STORE.md` | Google Play listing texts and answers |
+| `docs/PLAY_STORE.es.md`, `docs/PLAY_STORE.ca.md` | Google Play listing texts in Spanish and Catalan |
 | `docs/PRIVACY.md`, `docs/PRIVACY.es.md`, `docs/PRIVACY.ca.md` | Privacy policy in English, Spanish and Catalan |
 | `docs/ficha/`, `docs/readme/` | Store images and README screenshots |
 
@@ -77,7 +78,7 @@ Do this once, after creating the app in Play Console:
 3. In Play Console > Users and permissions, invite that account's email address. Give it permissions **on Crayon Worlds only**: view app information, release to testing tracks and manage store presence.
 4. In GitHub > Settings > Secrets and variables > Actions, paste the whole JSON into the secret `PLAY_SERVICE_ACCOUNT` and delete the downloaded file. Never paste it into a chat or commit it: this repository is public.
 
-To update the store listing, edit `docs/PLAY_STORE.md` and, from `main`, run Actions > **Google Play listing**. With the box unticked it is a dry run: Google validates the changes and they are discarded. With the box ticked, they are sent. If changes are already under review, it fails rather than cancel that review.
+To update the store listing, edit `docs/PLAY_STORE.md` and its translations and, from `main`, run Actions > **Google Play listing**. With the box unticked it is a dry run: Google validates the changes and they are discarded. With the box ticked, they are sent. If changes are already under review, it fails rather than cancel that review.
 
 The API does not cover everything: creating the app, the content rating and the target audience are filled in by hand in Play Console.
 

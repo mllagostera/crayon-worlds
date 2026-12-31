@@ -7,7 +7,7 @@ Everything Play Console asks for, ready to copy and paste. `herramientas/play.mj
 | Field | Value |
 |---|---|
 | Name | `Crayon Worlds` |
-| Default language | English (United States), en-US; English (United Kingdom), en-GB, is added |
+| Default language | English (United States), en-US; English (United Kingdom), en-GB; Spanish (Spain), es-ES; and Catalan, ca, are added |
 | App or game | Game |
 | Free or paid | Free (it cannot become paid later) |
 | Application ID | `com.vansid.crayonworlds` (set by the first AAB; it never changes) |
@@ -15,6 +15,8 @@ Everything Play Console asks for, ready to copy and paste. `herramientas/play.mj
 ## Texts
 
 The same in both listing languages, en-US and en-GB: no word is spelled differently. If you add one (color/colour, favorite/favourite), find another that works for both. `herramientas/play.mjs` sends both.
+
+The translations are in [`PLAY_STORE.es.md`](PLAY_STORE.es.md) (es-ES) and [`PLAY_STORE.ca.md`](PLAY_STORE.ca.md) (ca). If you change a text here, change it there too.
 
 Name (maximum 30):
 
@@ -56,6 +58,7 @@ MADE FOR YOUNG CHILDREN
 • The first 50 levels are open from the start
 • Calm music, with a button to turn it off
 • Win a gold star by using just a few lines
+• In English, Spanish and Catalan
 
 SAFE AND CALM
 • Plays without an internet connection
@@ -74,9 +77,10 @@ They are generated with `npm run preparar && node herramientas/ficha.mjs` (needs
 |---|---|
 | Icon, 512 x 512 | `docs/ficha/icono-512.png` |
 | Feature graphic, 1024 x 500 | `docs/ficha/destacada-1024x500.png` |
-| Phone screenshots | `docs/ficha/movil/`, in order |
-| 7" tablet screenshots | `docs/ficha/tablet-7/`, in order |
-| 10" tablet screenshots | `docs/ficha/tablet-10/`, in order |
+| Phone screenshots, English | `docs/ficha/movil/`, in order |
+| 7" tablet screenshots, English | `docs/ficha/tablet-7/`, in order |
+| 10" tablet screenshots, English | `docs/ficha/tablet-10/`, in order |
+| Screenshots in Spanish and Catalan | The same three folders inside `docs/ficha/es/` and `docs/ficha/ca/` |
 | Video | Empty |
 
 ## Store settings
@@ -133,4 +137,10 @@ First version! 100 puzzles in ten crayon worlds.
 <en-GB>
 First version! 100 puzzles in ten crayon worlds.
 </en-GB>
+<es-ES>
+¡Primera versión! 100 puzles en diez mundos de cera.
+</es-ES>
+<ca>
+Primera versió! 100 trencaclosques en deu mons de cera.
+</ca>
 ```

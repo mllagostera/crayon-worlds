@@ -6,7 +6,7 @@ Everything written in this repository must be in English: code, identifiers, com
 
 - Many existing identifiers, file names, commands and CI names are still in Spanish. Do not add more.
 - Do not rename existing identifiers, files, saved keys (`localStorage`), workflow names or variables in passing: other code, saved progress or GitHub settings depend on them. Rename them only as a task of its own, updating every use.
-- There are two exceptions: the chat with the maintainer, which is in Spanish from Spain, and the translations of the game (the `NAMES` and `TEXTS` tables in `web/index.html`, `docs/PRIVACY.es.md` and `docs/PRIVACY.ca.md`).
+- There are two exceptions: the chat with the maintainer, which is in Spanish from Spain, and the translations of the game (the `NAMES` and `TEXTS` tables in `web/index.html`, `docs/PRIVACY.*.md` and `docs/PLAY_STORE.*.md`).
 
 ## About the project
 
@@ -36,7 +36,7 @@ Children's game for Android (ages 6 to 8, children who are starting to read), di
 - `npm run preparar`: generates the Android assets from `web/index.html`.
 - `npm run probar`: mandatory after touching levels, physics, the name, animations, colours or sound (run `preparar` first).
 - `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: health risks according to WCAG 2.2, BT.1702 and EBU R 128. If it fails, fix the game; do not raise the threshold. If you change a meter, check that it still detects the controls.
-- `node herramientas/play.mjs [publicar]`: sends the listing to Google Play; without `publicar` it is only a dry run. It is launched from the "Google Play listing" workflow. It reads the texts from `docs/PLAY_STORE.md`: do not change the "Field (maximum N):" plus code block format.
+- `node herramientas/play.mjs [publicar]`: sends the listing to Google Play; without `publicar` it is only a dry run. It is launched from the "Google Play listing" workflow. It reads the texts from `docs/PLAY_STORE.md` (en-US and en-GB), `docs/PLAY_STORE.es.md` (es-ES) and `docs/PLAY_STORE.ca.md` (ca); change the three at once and do not change the "Field (maximum N):" plus code block format.
 - `node herramientas/ficha.mjs readme`: regenerates the README screenshots (`docs/readme`). The README has no technical part: that goes in `docs/DEVELOPMENT.md`.
 - `cd android && ./gradlew assembleDebug`
 

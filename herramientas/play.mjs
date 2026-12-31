@@ -1,29 +1,31 @@
-// Sends the listing (texts from docs/PLAY_STORE.md and images from docs/ficha) to Google Play through its official API.
+// Sends the listing (texts from docs/PLAY_STORE*.md and images from docs/ficha) to Google Play through its official API.
 // Usage: PLAY_SERVICE_ACCOUNT='<json>' node herramientas/play.mjs [publicar]
 // Without "publicar" it is a dry run: Google validates the changes and then they are discarded.
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {createHash, createSign} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
-const APP = 'com.vansid.crayonworlds', IDIOMAS = ['en-US', 'en-GB']; // both have the same texts and images
+const APP = 'com.vansid.crayonworlds';
+export const IDIOMAS = {'en-US': 'en', 'en-GB': 'en', 'es-ES': 'es', ca: 'ca'}; // Play language: language of the texts and screenshots
 const API = 'https://androidpublisher.googleapis.com', RUTA = `/androidpublisher/v3/applications/${APP}/edits`;
 const TOKEN = 'https://oauth2.googleapis.com/token';
 
-export function textos(md = readFileSync('docs/PLAY_STORE.md', 'utf8')) {
+export function textos(lang = 'en', file = `docs/PLAY_STORE${lang === 'en' ? '' : '.' + lang}.md`, md = readFileSync(file, 'utf8')) {
   const lee = (nombre, max) => {
     const t = md.match(new RegExp(`^${nombre} \\(maximum ${max}\\):\\s*\`\`\`\\n([\\s\\S]*?)\\n\`\`\``, 'm'))?.[1];
-    if (!t) throw new Error(`Cannot find "${nombre}" in docs/PLAY_STORE.md`);
-    if ([...t].length > max) throw new Error(`"${nombre}" has ${[...t].length} characters and the maximum is ${max}`);
+    if (!t) throw new Error(`Cannot find "${nombre}" in ${file}`);
+    if ([...t].length > max) throw new Error(`${file}: "${nombre}" has ${[...t].length} characters and the maximum is ${max}`);
     return t;
   };
   return {title: lee('Name', 30), shortDescription: lee('Short description', 80), fullDescription: lee('Full description', 4000)};
 }
 
-export function imagenes(d = 'docs/ficha') {
+export function imagenes(lang = 'en', d = 'docs/ficha') {
+  const s = lang === 'en' ? d : `${d}/${lang}`; // the icon and the feature graphic have no text to translate
   const capturas = c => {
-    const f = existsSync(`${d}/${c}`) ? readdirSync(`${d}/${c}`).filter(f => f.endsWith('.png')).sort() : [];
-    if (f.length < 2 || f.length > 8) throw new Error(`${d}/${c} has ${f.length} screenshots and Play asks for 2 to 8. Run herramientas/ficha.mjs`);
-    return f.map(f => `${d}/${c}/${f}`);
+    const f = existsSync(`${s}/${c}`) ? readdirSync(`${s}/${c}`).filter(f => f.endsWith('.png')).sort() : [];
+    if (f.length < 2 || f.length > 8) throw new Error(`${s}/${c} has ${f.length} screenshots and Play asks for 2 to 8. Run herramientas/ficha.mjs`);
+    return f.map(f => `${s}/${c}/${f}`);
   };
   return {icon: [`${d}/icono-512.png`], featureGraphic: [`${d}/destacada-1024x500.png`],
     phoneScreenshots: capturas('movil'), sevenInchScreenshots: capturas('tablet-7'), tenInchScreenshots: capturas('tablet-10')};
@@ -38,7 +40,10 @@ async function entra(cuenta, pide) {
   return (await r.json()).access_token;
 }
 
-export async function sincroniza({cuenta, ficha, fotos, publica = false, pide = fetch, di = console.log}) {
+// listings: {Play language: {ficha: texts, fotos: images}}
+export const listings = () => Object.fromEntries(Object.entries(IDIOMAS).map(([play, lang]) => [play, {ficha: textos(lang), fotos: imagenes(lang)}]));
+
+export async function sincroniza({cuenta, listings, publica = false, pide = fetch, di = console.log}) {
   const token = await entra(cuenta, pide);
   const llama = async (method, ruta, {json, png, vacio} = {}) => {
     const r = await pide(API + ruta, {method, body: png ?? (json && JSON.stringify(json)),
@@ -51,7 +56,7 @@ export async function sincroniza({cuenta, ficha, fotos, publica = false, pide = 
   const {id} = await llama('POST', RUTA, {json: {}}), edicion = `${RUTA}/${id}`;
   let cambios = 0, hecho = false;
   try {
-    for (const idioma of IDIOMAS) {
+    for (const [idioma, {ficha, fotos}] of Object.entries(listings)) {
       const lista = `${edicion}/listings/${idioma}`, antes = await llama('GET', lista, {vacio: true});
       const distintos = Object.keys(ficha).filter(k => (antes[k] ?? '').trim() !== ficha[k]);
       if (distintos.length) {
@@ -87,6 +92,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!process.env.PLAY_SERVICE_ACCOUNT) throw new Error('PLAY_SERVICE_ACCOUNT is missing: see "Connect to Google Play" in docs/DEVELOPMENT.md');
     let cuenta;
     try { cuenta = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT); } catch { throw new Error('PLAY_SERVICE_ACCOUNT is not valid JSON'); }
-    await sincroniza({cuenta, ficha: textos(), fotos: imagenes(), publica: modo === 'publicar'});
+    await sincroniza({cuenta, listings: listings(), publica: modo === 'publicar'});
   } catch (e) { console.error(e.message); process.exit(1); }
 }
