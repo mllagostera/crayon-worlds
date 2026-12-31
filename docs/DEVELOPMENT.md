@@ -1,6 +1,6 @@
 # Development
 
-The whole game is a single HTML file that uses [Planck.js](https://github.com/piqnt/planck.js) for physics. The Android app shows it in a WebView. Code, scripts and internal docs are written in Spanish; the game itself is in English.
+The whole game is a single HTML file that uses [Planck.js](https://github.com/piqnt/planck.js) for physics. The Android app shows it in a WebView. Everything new is written in English; some older code and docs are still in Spanish. See [`AGENTS.md`](../AGENTS.md).
 
 You need Node.js, plus the Android SDK to build the app.
 
