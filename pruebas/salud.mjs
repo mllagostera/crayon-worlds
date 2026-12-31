@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {reloj} from './reloj.mjs';
 
-const URL_JUEGO = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href;
+const URL_JUEGO = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba'; // with the levels in progress too
 const MOVIL = {width: 640, height: 360}, TABLET = {width: 1280, height: 800}, FPS = 60;
 
 // ---------- Runs in the browser: meters ----------

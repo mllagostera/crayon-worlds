@@ -11,7 +11,7 @@ try {
   const abre = async () => {
     const pag = await (await nav.newContext({viewport: {width: 1280, height: 800}, offline: true})).newPage();
     pag.on('pageerror', e => errores.push('JavaScript error: ' + e.message));
-    await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
+    await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba');
     await pag.waitForFunction(() => window.juego);
     return pag;
   };

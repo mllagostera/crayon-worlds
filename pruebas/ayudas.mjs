@@ -21,6 +21,7 @@ function mano() {
       for (let i = 1; i < puntos.length; i++) for (let k = 1; k <= 6; k++) { manda('pointermove', [0, 1].map(c => puntos[i - 1][c] + (puntos[i][c] - puntos[i - 1][c]) * k / 6)); if (k % 3 === 0) tic(16); }
       manda('pointerup', puntos.at(-1));
     },
+    pausa: i => juego.nivel(i).tronco ? 2.2 : juego.nivel(i).rueda ? .5 : 1.2, // with a log, the next dots only show once the gifts have landed
     gana: () => $('voz').textContent === '3, 2, 1!',
   };
 }
@@ -32,7 +33,7 @@ try {
     const pag = await (await nav.newContext({viewport, offline: true, reducedMotion: 'reduce'})).newPage();
     pag.on('pageerror', e => errores.push('JavaScript error: ' + e.message));
     await pag.addInitScript(reloj); await pag.addInitScript(mano);
-    await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
+    await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba');
     await pag.waitForFunction(() => window.juego);
     return pag;
   };
@@ -46,7 +47,7 @@ try {
         // With the hint on, following the dots must never trigger the warning
         dedo.entra(i); for (let k = 0; k <= sol.length; k++) robot.click();
         let falso = false; const mira = () => (falso ||= dedo.voz() === 'Erase first!') || dedo.gana();
-        for (const s of sol) { dedo.pinta(s); dedo.pasa(rueda ? .5 : 1.2, mira); }
+        for (const s of sol) { dedo.pinta(s); dedo.pasa(dedo.pausa(i), mira); }
         dedo.pasa(25, mira);
         const gana = dedo.gana();
         // A drawing in the way and then the dots, well followed: either it is won or the robot warns. Always wait until the end
@@ -56,13 +57,13 @@ try {
           dedo.entra(i); robot.click();
           dedo.pinta(forma.map(([u, v]) => [x + u, y + v])); dedo.pasa(.5); robot.click(); robot.click();
           let avisa = false; const oye = () => { avisa ||= dedo.voz() === 'Erase first!'; return dedo.gana(); };
-          for (const s of sol) { dedo.pinta(s); dedo.pasa(rueda ? .5 : 1.2, oye); }
+          for (const s of sol) { dedo.pinta(s); dedo.pasa(dedo.pausa(i), oye); }
           dedo.pasa(25, oye);
-          if (!dedo.gana()) { atascos++; if (!avisa) mudos.push(nombre); }
+          if (!dedo.gana()) { atascos++; if (!avisa && !juego.limpio()) mudos.push(nombre); } // with nothing left on the path there is nothing to erase
           // A player who obeys (erases while told to and fills in the empty dots) must win without going round in circles
           for (let v = 0; v < 3 && !dedo.gana(); v++) {
             for (let q = 0; q < 9 && dedo.voz() === 'Erase first!'; q++) { document.getElementById('deshacer').click(); dedo.pasa(.6); }
-            for (const s of juego.vacias()) { dedo.pinta(s); dedo.pasa(rueda ? .5 : 1.2, dedo.gana); }
+            for (const s of juego.vacias()) { dedo.pinta(s); dedo.pasa(dedo.pausa(i), dedo.gana); }
             dedo.pasa(25, () => dedo.gana() || dedo.voz() === 'Erase first!');
           }
           if (!dedo.gana()) tercos.push(nombre);
@@ -86,7 +87,7 @@ try {
       let pierde = 0;
       for (let d = 0; d < 12; d++) {
         dedo.entra(i); dedo.pasa(d * .3); for (let q = 0; q <= sol.length; q++) robot.click();
-        for (const s of sol) { dedo.pasa(d % 4 * .9); dedo.pinta(s); }
+        for (const s of sol) { dedo.pasa(Math.max(d % 4 * .9, juego.nivel(i).tronco && s !== sol[0] ? dedo.pausa(i) : 0)); dedo.pinta(s); }
         dedo.pasa(25, dedo.gana);
         if (!dedo.gana()) pierde++;
       }
@@ -175,13 +176,22 @@ try {
     for (let i = juego.universo2; i < juego.n; i++) {
       const {sol, rueda} = juego.nivel(i); if (!rueda) continue;
       dedo.entra(i); for (let k = 0; k <= sol.length; k++) document.getElementById('robot').click();
-      for (const s of sol) { dedo.pinta(s); dedo.pasa(.5); }
+      for (const s of sol) { dedo.pinta(s); dedo.pasa(dedo.pausa(i)); }
       document.getElementById('otra').click(); dedo.pasa(1.5); document.getElementById('deshacer').click(); dedo.pasa(25, dedo.gana);
       if (!dedo.gana()) mal.push(i + 1);
     }
     return mal;
   });
   assert.deepEqual(perdidos, [], 'After undoing a restart it can be won');
+  await pulsa('mapa'); // that may complete a world: show its party now, so that it does not replace the end of the next level
+  // Christmas log: lines alone do not cross the lake, and erasing what bumped the log takes the gifts back
+  const tronco = await pag.evaluate(() => {
+    const i = Array.from({length: juego.n}, (_, i) => i).find(i => juego.nivel(i).tronco), [roca] = juego.nivel(i).sol;
+    const lineas = juego.probar(i, 0, [[[2.6, 5.6], [10.2, 5.7]], [[12.6, 6.1], [5, 5.9]]]).gana;
+    dedo.entra(i); dedo.pinta(roca); dedo.pasa(1.6); document.getElementById('deshacer').click(); dedo.pasa(12);
+    return {lineas, borrado: dedo.gana()};
+  });
+  assert.deepEqual(tronco, {lineas: false, borrado: false}, 'The lake is only crossed with the gifts');
   // Where the dino does not roll by itself, erasing sends it back to the start: otherwise it cuts the next line
   await pag.evaluate(() => { dedo.entra(13); for (let k = 0; k < 3; k++) document.getElementById('robot').click(); dedo.pinta(juego.nivel(13).sol[1]); dedo.pasa(1.2); });
   assert.notDeepEqual(await dino(), await salida(13), 'The stick pushes it');

@@ -23,6 +23,7 @@ try {
     assert.equal(await pag.locator('#planetas button').count(), 5);
     assert(await cabe('mundos'), 'The worlds fit without scrolling');
     assert.equal(await pag.textContent('#puerta'), '0/50');
+    assert.equal(await pag.evaluate(() => juego.n), 100, 'Levels in progress are not in the published game');
     await pag.click('#puerta');
     assert.equal(await pag.textContent('#mundos h2'), 'Worlds', 'Universe 2 is locked');
     await pag.locator('#planetas button').nth(2).click();
@@ -123,6 +124,11 @@ try {
   await atajo.click('#listo');
   await atajo.click('#puerta');
   assert.equal(await atajo.textContent('#mundos h2'), 'Universe 2');
+  // Universe 3 is in progress: only the test APK shows it
+  await atajo.click('#puerta');
+  assert.equal(await atajo.textContent('#mundos h2'), 'Universe 3');
+  await atajo.click('#puerta');
+  assert.equal(await atajo.locator('#planetas button').count(), 5, 'After the last universe comes the first');
 
   // Rocket transition: it hides the loading, physics waits and a second tap does nothing
   const pag = await (await nav.newContext({viewport: {width: 859, height: 395}, offline: true, reducedMotion: 'no-preference'})).newPage();

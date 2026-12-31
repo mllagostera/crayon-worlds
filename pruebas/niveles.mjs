@@ -7,7 +7,7 @@ const nav = await chromium.launch(process.env.CHROME ? {executablePath: process.
 const pag = await (await nav.newContext({viewport: {width: 1280, height: 800}, offline: true})).newPage();
 const fallos = [];
 pag.on('pageerror', e => fallos.push('JavaScript error: ' + e.message));
-await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href);
+await pag.goto(pathToFileURL(resolve('android/app/src/main/assets/index.html')).href + '#prueba');
 await pag.waitForFunction(() => window.juego);
 const n = await pag.evaluate(() => juego.n);
 for (let i = 0; i < n; i++) {
