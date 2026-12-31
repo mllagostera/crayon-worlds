@@ -7,12 +7,14 @@ Everything Play Console asks for, ready to copy and paste. `herramientas/play.mj
 | Field | Value |
 |---|---|
 | Name | `Crayon Worlds` |
-| Default language | English (United States), en-US |
+| Default language | English (United States), en-US; English (United Kingdom), en-GB, is added |
 | App or game | Game |
 | Free or paid | Free (it cannot become paid later) |
 | Application ID | `com.vansid.crayonworlds` (set by the first AAB; it never changes) |
 
 ## Texts
+
+The same in both listing languages, en-US and en-GB: no word is spelled differently. If you add one (color/colour, favorite/favourite), find another that works for both. `herramientas/play.mjs` sends both.
 
 Name (maximum 30):
 
@@ -43,7 +45,7 @@ TEN WORLDS, 100 LEVELS
 Win the first 50 levels to open a second universe, with trickier puzzles:
 • Ice: slippery hills and thin ice
 • Candy: bounce on wobbly jelly
-• Ocean: swim, ride the bubbles and keep away from the puffer fish
+• Ocean: swim, ride the bubbles and keep away from the pufferfish
 • Volcano: friendly stones carry you over the lava
 • Magic: go in one door and come out of another
 
@@ -125,5 +127,10 @@ Category: game. Email: `vansidgg@gmail.com`.
 Release notes (maximum 500):
 
 ```
+<en-US>
 First version! 100 puzzles in ten crayon worlds.
+</en-US>
+<en-GB>
+First version! 100 puzzles in ten crayon worlds.
+</en-GB>
 ```

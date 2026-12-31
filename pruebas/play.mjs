@@ -24,7 +24,7 @@ async function envia({publica, remoto = {}, falla} = {}) {
     if (p === '') return r({id: '7'});
     if (p.endsWith(':commit')) assert.equal(u.searchParams.get('changesInReviewBehavior'), 'ERROR_IF_IN_REVIEW');
     if (p.startsWith('/upload')) subidas.push(createHash('sha256').update(body).digest('hex'));
-    if (method === 'GET') { const t = p.split('/').pop(), o = t === 'en-US' ? remoto.ficha : remoto[t] && {images: remoto[t]}; return o ? r(o) : r({}, 404); }
+    if (method === 'GET') { const t = p.split('/').pop(), o = /^en-/.test(t) ? remoto.ficha : remoto[t] && {images: remoto[t]}; return o ? r(o) : r({}, 404); }
     if (method === 'DELETE') return new Response(null, {status: 204});
     return r({});
   };
@@ -33,14 +33,16 @@ async function envia({publica, remoto = {}, falla} = {}) {
 }
 
 let r = await envia();
-assert.equal(r.cambios, 3); assert(!r.publicado, 'the dry run does not publish'); assert(r.visto.includes('POST /7:validate')); assert.equal(r.fin, 'DELETE /7');
+assert.equal(r.cambios, 6, 'texts, icon and screenshots in both languages');
+for (const i of ['en-US', 'en-GB']) assert(r.visto.includes(`PUT /7/listings/${i}`), i);
+assert(!r.publicado, 'the dry run does not publish'); assert(r.visto.includes('POST /7:validate')); assert.equal(r.fin, 'DELETE /7');
 r = await envia({publica: true});
-assert.equal(r.fin, 'POST /7:commit'); assert.deepEqual(r.subidas, [...fotos.icon, ...fotos.phoneScreenshots].map(sha), 'image order');
+assert.equal(r.fin, 'POST /7:commit'); assert.deepEqual(r.subidas, [...fotos.icon, ...fotos.phoneScreenshots, ...fotos.icon, ...fotos.phoneScreenshots].map(sha), 'image order');
 const igual = {ficha, icon: fotos.icon.map(f => ({sha256: sha(f)})), phoneScreenshots: fotos.phoneScreenshots.map(f => ({sha256: sha(f)}))};
 r = await envia({publica: true, remoto: igual});
 assert.equal(r.cambios, 0); assert(!r.publicado, 'without changes it does not publish'); assert.equal(r.fin, 'DELETE /7');
 r = await envia({publica: true, remoto: {...igual, icon: [{sha256: 'old'}]}});
-assert.equal(r.cambios, 1); assert(r.visto.includes('DELETE /7/listings/en-US/icon')); assert(r.publicado);
+assert.equal(r.cambios, 2); for (const i of ['en-US', 'en-GB']) assert(r.visto.includes(`DELETE /7/listings/${i}/icon`), i); assert(r.publicado);
 r = await envia({publica: true, falla: ':validate'});
 assert.match(r.error.message, /403/); assert(!r.publicado); assert.equal(r.fin, 'DELETE /7');
 assert.throws(() => textos(readFileSync('docs/PLAY_STORE.md', 'utf8').replace(ficha.shortDescription, 'x'.repeat(81))), /81 characters/);

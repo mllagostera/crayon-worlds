@@ -5,7 +5,7 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {createHash, createSign} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
-const APP = 'com.vansid.crayonworlds', IDIOMA = 'en-US';
+const APP = 'com.vansid.crayonworlds', IDIOMAS = ['en-US', 'en-GB']; // both have the same texts and images
 const API = 'https://androidpublisher.googleapis.com', RUTA = `/androidpublisher/v3/applications/${APP}/edits`;
 const TOKEN = 'https://oauth2.googleapis.com/token';
 
@@ -48,21 +48,23 @@ export async function sincroniza({cuenta, ficha, fotos, publica = false, pide = 
     if (!r.ok) throw new Error(`${method} ${ruta.split('?')[0]} (${r.status}): ${t}`);
     return t ? JSON.parse(t) : {};
   };
-  const {id} = await llama('POST', RUTA, {json: {}}), edicion = `${RUTA}/${id}`, lista = `${edicion}/listings/${IDIOMA}`;
+  const {id} = await llama('POST', RUTA, {json: {}}), edicion = `${RUTA}/${id}`;
   let cambios = 0, hecho = false;
   try {
-    const antes = await llama('GET', lista, {vacio: true});
-    const distintos = Object.keys(ficha).filter(k => (antes[k] ?? '').trim() !== ficha[k]);
-    if (distintos.length) {
-      await llama('PUT', lista, {json: {...antes, ...ficha, language: IDIOMA}});
-      cambios++; di(`Texts: ${distintos.join(', ')}`);
-    }
-    for (const [tipo, archivos] of Object.entries(fotos)) {
-      const png = archivos.map(f => readFileSync(f)), hay = (await llama('GET', `${lista}/${tipo}`, {vacio: true})).images ?? [];
-      if (hay.map(i => i.sha256).join() === png.map(p => createHash('sha256').update(p).digest('hex')).join()) continue;
-      if (hay.length) await llama('DELETE', `${lista}/${tipo}`);
-      for (const p of png) await llama('POST', `/upload${lista}/${tipo}?uploadType=media`, {png: p}); // one at a time, to keep their order
-      cambios++; di(`Images: ${tipo} (${hay.length} before, ${png.length} now)`);
+    for (const idioma of IDIOMAS) {
+      const lista = `${edicion}/listings/${idioma}`, antes = await llama('GET', lista, {vacio: true});
+      const distintos = Object.keys(ficha).filter(k => (antes[k] ?? '').trim() !== ficha[k]);
+      if (distintos.length) {
+        await llama('PUT', lista, {json: {...antes, ...ficha, language: idioma}});
+        cambios++; di(`${idioma}, texts: ${distintos.join(', ')}`);
+      }
+      for (const [tipo, archivos] of Object.entries(fotos)) {
+        const png = archivos.map(f => readFileSync(f)), hay = (await llama('GET', `${lista}/${tipo}`, {vacio: true})).images ?? [];
+        if (hay.map(i => i.sha256).join() === png.map(p => createHash('sha256').update(p).digest('hex')).join()) continue;
+        if (hay.length) await llama('DELETE', `${lista}/${tipo}`);
+        for (const p of png) await llama('POST', `/upload${lista}/${tipo}?uploadType=media`, {png: p}); // one at a time, to keep their order
+        cambios++; di(`${idioma}, images: ${tipo} (${hay.length} before, ${png.length} now)`);
+      }
     }
     if (!cambios) return di('The listing is already up to date.'), 0;
     await llama('POST', `${edicion}:validate`);
