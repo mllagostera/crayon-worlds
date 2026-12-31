@@ -8,6 +8,8 @@ Juego de puzles con física para niños: se dibuja con ceras y los trazos se vue
 |---|---|
 | `web/index.html` | El juego completo. Los niveles están en `NIV` |
 | `herramientas/preparar.mjs` | Genera la versión offline para Android |
+| `herramientas/play.mjs` | Envía la ficha a Google Play con su API oficial |
+| `pruebas/play.mjs` | Comprueba ese envío contra una API simulada y los límites de los textos |
 | `pruebas/nombre.mjs` | Comprueba que el nombre se pide una sola vez, se guarda y se puede cambiar |
 | `pruebas/privacidad.mjs` | Comprueba que la política de privacidad se lee dentro del juego |
 | `pruebas/pantallas.mjs` | Recorre portada, mundos, niveles, transición, celebraciones y el botón Atrás |
@@ -44,9 +46,22 @@ GitHub prueba los niveles, compila el AAB firmado y, si `PLAY_ACTIVO` es `si`, l
 2. **Google Play Console:** entra con la misma cuenta de desarrollador que Throwing Bambu y crea la app «Crayon Worlds» (juego, gratis).
 3. **Primera subida, a mano:** publica la etiqueta `v1.5`, descarga `aab-para-play` desde Actions y súbelo en Pruebas > Prueba interna.
 4. **Testers:** añade sus correos de Google y envíales el enlace de participación.
-5. **Subidas automáticas:** crea una cuenta de servicio con permiso para publicar en canales de prueba, guarda su JSON en el secreto `PLAY_SERVICE_ACCOUNT` y crea la variable `PLAY_ACTIVO` con el valor `si`. Si Play responde que la app aún es un borrador, pon la variable `PLAY_ESTADO` en `draft`.
+5. **Subidas automáticas:** conecta con Google Play (apartado siguiente) y crea la variable `PLAY_ACTIVO` con el valor `si`. Si Play responde que la app aún es un borrador, pon la variable `PLAY_ESTADO` en `draft`.
 
 El identificador es `com.vansid.crayonworlds`, con el mismo prefijo que Throwing Bambu (`com.vansid.panda`). No se puede cambiar después de la primera subida.
+
+## Conexión con Google Play
+
+Una sola vez, con la app ya creada en Play Console:
+
+1. En [Google Cloud](https://console.cloud.google.com/), crea un proyecto y activa la **Google Play Android Developer API**.
+2. En IAM y administración > Cuentas de servicio, crea una cuenta **sin ningún rol** de Google Cloud. En su pestaña Claves, crea una clave JSON.
+3. En Play Console > Usuarios y permisos, invita al correo de esa cuenta. Dale permisos **solo sobre Crayon Worlds**: ver la información de la app, publicar en canales de prueba y gestionar la presencia en Google Play Store.
+4. En GitHub > Settings > Secrets and variables > Actions, pega el JSON entero en el secreto `PLAY_SERVICE_ACCOUNT` y borra el archivo descargado. No lo pegues en ningún chat ni lo subas al repositorio: es público.
+
+Para actualizar la ficha, edita `docs/PLAY_STORE.md` y lanza desde `main` Actions > **Ficha de Google Play**. Sin marcar la casilla es un ensayo: Google valida los cambios y se descartan. Con la casilla marcada, se envían. Si ya hay cambios en revisión, falla para no cancelarla.
+
+La API no cubre todo: la creación de la app, la clasificación de contenido y el público objetivo se rellenan en Play Console.
 
 ## Privacidad
 
