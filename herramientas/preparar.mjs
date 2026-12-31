@@ -10,7 +10,7 @@ const cambia = (a, b) => {
   s = s.replace(a, () => b);
 };
 
-// The policy shown in the game comes from docs/PRIVACY.md. No links: the game does not open web pages.
+// The policy shown in the game comes from docs/PRIVACY.md and its translations. No links: the game does not open web pages.
 const politica = md => md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/\[([^\]]+)\]\(https?:\/\/([^)]+)\)/g, '$1 ($2)').replace(/&lt;https?:\/\/(.+?)&gt;/g, '$1')
   .replace(/\*\*(.+?)\*\*/gs, '<b>$1</b>').replace(/`(.+?)`/g, '$1')
@@ -27,7 +27,8 @@ s = s.replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, () => `<styl
 s = s.replace(/<meta name="claude:search"[^>]*>\n/, '');
 cambia('https://cdn.jsdelivr.net/npm/planck@1.0.0/dist/planck.min.js', 'planck.min.js');
 cambia('No internet. Ask a grown-up.', 'Oops! Ask a grown-up.');
-cambia('See docs/PRIVACY.md', politica(readFileSync('docs/PRIVACY.md', 'utf8')));
+cambia('See docs/PRIVACY.md', [['en', ''], ['es', '.es'], ['ca', '.ca']].map(([l, x]) => // the game shows the one in its language
+  `<div lang="${l}"${l === 'en' ? '' : ' hidden'}>${politica(readFileSync(`docs/PRIVACY${x}.md`, 'utf8'))}</div>`).join('\n'));
 s = s.replaceAll('inset:0;', 'top:0;right:0;bottom:0;left:0;');
 
 // Compatibility with old WebViews

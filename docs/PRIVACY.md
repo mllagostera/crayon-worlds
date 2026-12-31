@@ -1,6 +1,6 @@
 # Privacy Policy — Crayon Worlds
 
-**Effective date:** 30 December 2026
+**Effective date:** 31 December 2026
 **Application:** Crayon Worlds (`com.vansid.crayonworlds`)
 
 Crayon Worlds is a drawing and puzzle game for children. It has no accounts, no
@@ -15,20 +15,22 @@ in the app.
 
 ## What stays on the device
 
-The game saves three things on the device:
+The game saves four things on the device:
 
 - **The player's name.** The game asks for it the first time you play. It is
   optional: leave the box empty and press Play. A nickname works just as well. The name
   is only used to show it on the screen, for example "You win, Leo!".
 - **Progress:** which levels have been won, and their stars.
 - **Music:** whether you turned it on or off.
+- **Language:** the one you chose on the first screen. Until you choose one, the game uses
+  the language of the device.
 
 We never receive any of them. Drawings are not saved.
 
 ## Android backup
 
 If backup is turned on in the device's settings, Android may include the saved name,
-progress and music setting in the backup it makes to the user's own Google account, so that they can be
+progress, music setting and language in the backup it makes to the user's own Google account, so that they can be
 restored on a new device. Google runs that backup, under
 [Google's Privacy Policy](https://policies.google.com/privacy). We have no access to it.
 

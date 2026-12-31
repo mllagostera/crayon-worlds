@@ -1,6 +1,6 @@
 # Development
 
-The whole game is a single HTML file that uses [Planck.js](https://github.com/piqnt/planck.js) for physics. The Android app shows it in a WebView. Everything is written in English, except identifiers, file names and commands that date from when the project was in Spanish. See [`AGENTS.md`](../AGENTS.md).
+The whole game is a single HTML file that uses [Planck.js](https://github.com/piqnt/planck.js) for physics. The Android app shows it in a WebView. Everything is written in English, except the translations of the game and the identifiers, file names and commands that date from when the project was in Spanish. See [`AGENTS.md`](../AGENTS.md).
 
 You need Node.js, plus the Android SDK to build the app.
 
@@ -30,7 +30,7 @@ npm run preparar && node herramientas/ficha.mjs readme
 | `herramientas/ficha.mjs` | Generates the store images and the README screenshots |
 | `herramientas/play.mjs` | Sends the store listing to Google Play through its official API |
 | `docs/PLAY_STORE.md` | Google Play listing texts and answers |
-| `docs/PRIVACY.md` | Privacy policy |
+| `docs/PRIVACY.md`, `docs/PRIVACY.es.md`, `docs/PRIVACY.ca.md` | Privacy policy in English, Spanish and Catalan |
 | `docs/ficha/`, `docs/readme/` | Store images and README screenshots |
 
 ### Tests
@@ -42,7 +42,8 @@ npm run preparar && node herramientas/ficha.mjs readme
 | `ayudas.mjs` | The dino waits while the child traces the dots, the robot warns about drawings in the way, a restart can be undone, and texts are not confusing |
 | `pantallas.mjs` | Title, worlds, levels, transitions, celebrations and the Back button |
 | `nombre.mjs` | The name is asked for only once, is saved and can be changed |
-| `privacidad.mjs` | The privacy policy can be read inside the game |
+| `languages.mjs` | Everything is translated into Spanish and Catalan, it fits, and the choice is saved |
+| `privacidad.mjs` | The privacy policy can be read inside the game, in every language |
 | `musica.mjs` | Music playback |
 | `salud.mjs` | Health risks: flashes and stripes, motion, volume, eyesight and hands |
 | `play.mjs` | The store listing upload, against a simulated API, and text length limits |
@@ -82,7 +83,7 @@ The API does not cover everything: creating the app, the content rating and the 
 
 ## Privacy policy
 
-`npm run preparar` copies `docs/PRIVACY.md` into the app. If what the game saves ever changes, update the policy and its date.
+`npm run preparar` copies `docs/PRIVACY.md` and its translations into the app. If what the game saves ever changes, update the three files and their date.
 
 ## Music
 

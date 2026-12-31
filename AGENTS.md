@@ -6,7 +6,7 @@ Everything written in this repository must be in English: code, identifiers, com
 
 - Many existing identifiers, file names, commands and CI names are still in Spanish. Do not add more.
 - Do not rename existing identifiers, files, saved keys (`localStorage`), workflow names or variables in passing: other code, saved progress or GitHub settings depend on them. Rename them only as a task of its own, updating every use.
-- The only exception is the chat with the maintainer, which is in Spanish from Spain.
+- There are two exceptions: the chat with the maintainer, which is in Spanish from Spain, and the translations of the game (the `NAMES` and `TEXTS` tables in `web/index.html`, `docs/PRIVACY.es.md` and `docs/PRIVACY.ca.md`).
 
 ## About the project
 
@@ -14,11 +14,12 @@ Children's game for Android (ages 6 to 8, children who are starting to read), di
 
 ## Product rules
 
-- In-game texts in English, very short (about 4 words) and in capitals (the CSS does it).
+- In-game texts in English, Spanish (Spain) and Catalan, very short (about 4 words) and in capitals (the CSS does it).
 - 100% offline: no internet permission, no ads, no analytics, no external resources on Android.
 - Puzzles are solved by drawing. The dino cannot be pushed with a finger: it was tried and rejected.
 - The player's name is asked for the first time they play (`#hola`), is optional and is only saved in `localStorage` (`dino-nombre`). It is changed from the title screen. Always show it with `textContent`.
-- Google requires the privacy policy to be readable inside the game: the "Privacy" button on the title screen. Edit the text only in `docs/PRIVACY.md`; it is the only one not in capitals.
+- Google requires the privacy policy to be readable inside the game: the "Privacy" button on the title screen. Edit the text only in `docs/PRIVACY.md` and its translations (`PRIVACY.es.md`, `PRIVACY.ca.md`), all three at once; it is the only one not in capitals.
+- The language is chosen only on the title screen (`#languages`) and saved in `localStorage` (`dino-language`). Until then, the language of the device is used, or English.
 - Childlike crayon look with thick strokes. Nothing may cover the play area.
 - Original characters and artwork: do not copy the name, levels or art of Crayon Physics Deluxe.
 
@@ -54,6 +55,7 @@ Children's game for Android (ages 6 to 8, children who are starting to read), di
 - With the dots in view, on `rueda` levels the dino waits at the start until there is a stroke for each dotted line (`aguarda`, `faltan`): if it rolls while the child draws, it cuts the stroke. On the others it only returns to the start when erasing.
 - `reinicia()` saves the whole game in `guardado`; Undo restores it as long as there is no new stroke. If a new level adds state of its own (like `finos`, `gomas` or `barcas`), save it there too.
 - Some children read literally: one word, one single meaning. "Dots" are the hint dots; the screws are "bolts"; "rock" is the one you draw and "stone" the one that carries the dino (`barca`). The gold text (`oro()`) names lines and rocks.
+- Languages: write every text in English and show it with `tr(text, values)`, or `trName(name)` for worlds and levels. Add its row to `TEXTS` or `NAMES`: the English text is the key. Fixed HTML texts carry `data-t`; `aria-label` is translated by itself. The tests that compare texts run in English.
 - `encera()` applies the wax texture to backgrounds and sprites.
 - `window.juego` is the test API: `probar(i, ruido, sol)`, `nada(i)`, `forma(puntos)`, `carga(i)`. `i` is the position, not the `id`.
 
@@ -69,5 +71,6 @@ Children's game for Android (ages 6 to 8, children who are starting to read), di
 
 1. Check `probar(i)`, that `nada(i)` starts with `ok`, and `node pruebas/torcidos.mjs <level>` (position from 1; 100 attempts with wobbly strokes, 90% minimum).
 2. In universe 2, `juego.sobra(i)` must return `''`: every stroke is needed. With several floors, do not put one gap above another: the line below catches the falling dino.
-3. Take a screenshot at 859x395 (phone) and at 1280x800 (tablet).
-4. Do not commit keys, `.jks` files or service accounts to the repository.
+3. Translate its `n`, `di` and `pi` and run `node pruebas/languages.mjs`: it fails if a translation is missing or does not fit.
+4. Take a screenshot at 859x395 (phone) and at 1280x800 (tablet).
+5. Do not commit keys, `.jks` files or service accounts to the repository.

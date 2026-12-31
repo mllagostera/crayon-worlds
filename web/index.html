@@ -87,6 +87,9 @@ header svg{width:32px;height:32px;flex:none}
 #portada h1{margin:0 0 2vh;font-size:min(19vh,11vw);line-height:.98;font-weight:800;letter-spacing:.01em;color:var(--paper);-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill}
 #jugar{background:var(--hot);color:#2b0f22;font-weight:800;font-size:clamp(30px,8vh,56px);line-height:1;border-width:4px;padding:.38em 1.1em .28em;margin-bottom:2.5vh}
 #musica{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));min-width:60px;color:var(--ink)}
+#portada>#languages{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + 80px);display:flex;gap:8px;color:var(--ink)}
+#languages button{min-width:56px;font-weight:800;font-size:22px;line-height:1;padding:8px 8px 4px}
+#languages [aria-pressed=true]{background:var(--hot);color:#2b0f22;border-width:5px}
 #musica svg{display:block;width:34px;height:34px}
 .sonido[aria-pressed=true] .no,.sonido[aria-pressed=false] .si{display:none}
 #portada .f{display:flex;gap:10px;flex-wrap:wrap}
@@ -123,17 +126,19 @@ header svg{width:32px;height:32px;flex:none}
 .g button{flex-direction:column;gap:4px;min-height:88px;padding:8px 4px;line-height:1.1;font-size:clamp(20px,2.3vw,30px)}
 .g b{font-size:clamp(34px,4.6vw,60px);font-weight:800;line-height:1}
 .g svg{width:clamp(30px,3.6vw,46px);height:auto}
+/* On a phone held sideways, names of two lines fit without scrolling */
+@media(max-height:420px) and (min-width:561px){#lista .t{padding-block:4px}.g{gap:10px;padding-block:8px}.g button{gap:2px;padding-block:2px}.g svg{width:24px}#fin>div{padding-block:10px}#fin h2{font-size:36px}#fin p{margin-bottom:12px}#est{width:76px;height:73px}}
 @media(max-width:560px){.g,#planetas{grid-template-columns:repeat(2,minmax(0,1fr))}.g{max-height:none}}
 </style>
-<div id="fin" class="capa" hidden><div role="dialog" aria-labelledby="ft"><svg id="est" width="96" height="92" viewBox="0 0 48 46" stroke="#3a1d3f" stroke-width="2.6" stroke-linejoin="round"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg><h2 id="ft">You win!</h2><p id="fp"></p><div class="f"><button id="rep">Again</button><button id="sigue">Next</button></div></div></div>
-<div id="portada" class="capa" hidden><canvas></canvas><div><h1>Crayon<br>Worlds</h1><button id="jugar">Play</button><div class="f"><button id="aMundos">Worlds</button><button id="quien" aria-label="Change your name"></button><button id="priv">Privacy</button></div></div><button id="musica" class="sonido" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v8h6l8 7V6l-8 7z" fill="#ffd23f"/><path class="si" d="M23 12q4 5 0 10M27 8q8 9 0 18"/><path class="no" stroke="#c8281e" d="M23 13l8 8M31 13l-8 8"/></svg></button></div>
-<div id="mundos" class="capa" hidden><canvas></canvas><div class="t"><button id="aPortada">Back</button><h2>Worlds</h2><button id="puerta"></button></div><div id="planetas"></div></div>
+<div id="fin" class="capa" hidden><div role="dialog" aria-labelledby="ft"><svg id="est" width="96" height="92" viewBox="0 0 48 46" stroke="#3a1d3f" stroke-width="2.6" stroke-linejoin="round"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg><h2 id="ft">You win!</h2><p id="fp"></p><div class="f"><button id="rep" data-t>Again</button><button id="sigue">Next</button></div></div></div>
+<div id="portada" class="capa" hidden><canvas></canvas><div><h1>Crayon<br>Worlds</h1><button id="jugar" data-t>Play</button><div class="f"><button id="aMundos" data-t>Worlds</button><button id="quien" aria-label="Change your name"></button><button id="priv" data-t>Privacy</button></div></div><div id="languages" role="group" aria-label="Language"><button lang="en" aria-label="English">EN</button><button lang="es" aria-label="Español">ES</button><button lang="ca" aria-label="Català">CA</button></div><button id="musica" class="sonido" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v8h6l8 7V6l-8 7z" fill="#ffd23f"/><path class="si" d="M23 12q4 5 0 10M27 8q8 9 0 18"/><path class="no" stroke="#c8281e" d="M23 13l8 8M31 13l-8 8"/></svg></button></div>
+<div id="mundos" class="capa" hidden><canvas></canvas><div class="t"><button id="aPortada" data-t>Back</button><h2>Worlds</h2><button id="puerta"></button></div><div id="planetas"></div></div>
 <div id="lista" class="capa" hidden></div>
 <div id="fiesta" class="capa" role="dialog" aria-labelledby="fiT" hidden><canvas></canvas><div><h2 id="fiT"></h2><p></p></div><div class="vuelo"></div><div class="f"></div><div id="confeti"></div></div>
 <div id="viaje" aria-hidden="true" hidden><div></div></div>
 <div id="agujero" aria-hidden="true" hidden></div>
-<div id="privacidad" class="capa" role="dialog" aria-label="Privacy" hidden><div class="t"><h2>Privacy</h2><button id="cierraP">Back</button></div><div id="politica">See docs/PRIVACY.md</div></div>
-<div id="hola" class="capa" hidden><form autocomplete="off"><h2><label for="nombre">What's your name?</label></h2><div><input id="nombre" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="listo">Play</button></div></form></div>
+<div id="privacidad" class="capa" role="dialog" aria-label="Privacy" hidden><div class="t"><h2 data-t>Privacy</h2><button id="cierraP" data-t>Back</button></div><div id="politica">See docs/PRIVACY.md</div></div>
+<div id="hola" class="capa" hidden><form autocomplete="off"><h2><label for="nombre" data-t>What's your name?</label></h2><div><input id="nombre" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="listo" data-t>Play</button></div></form></div>
 
 <script src="https://cdn.jsdelivr.net/npm/planck@1.0.0/dist/planck.min.js"></script>
 <script>
@@ -270,6 +275,80 @@ const NIV=[
 ];
 const CERAS=['#ff4b3e','#ffd23f','#35c46a','#2f8cff','#ff7ad1'];
 
+/* ---------- LANGUAGES ----------
+   Every row is [English, Spanish (Spain), Catalan]. The English text is the key: if it changes, change it here too.
+   {} is filled in with a name or a number. Keep it short: the longest line has to fit in the header of a phone. */
+const LANGS=['en','es','ca'],table=rows=>new Map(rows.map(([en,...rest])=>[en,rest]));
+const NAMES=table([ // worlds and levels
+['Dinos','Dinos','Dinos'],['Robots','Robots','Robots'],['Space','Espacio','Espai'],['Ninjas','Ninjas','Ninges'],['Jungle','Selva','Selva'],
+['Ice','Hielo','Gel'],['Candy','Dulces','Dolços'],['Ocean','Océano','Oceà'],['Volcano','Volcán','Volcà'],['Magic','Magia','Màgia'],
+['Rock','Roca','Roca'],['Gap','Hueco','Forat'],['Hot','Quema','Crema'],['Up','Sube','Puja'],['2 Gaps','2 huecos','2 forats'],
+['Down','Baja','Baixa'],['Big Up','Muy alto','Molt amunt'],['Rock 2','Roca 2','Roca 2'],['Steps','Peldaños','Esglaons'],['Drop','Caída','Caiguda'],
+['Bolts','Tornillos','Cargols'],['Wall','Muro','Mur'],['Bump','Empujón','Empenta'],['Boom','Bum','Bum'],['Hit','Golpe','Cop'],
+['Back','Vuelve','Torna'],['Bolts 2','Tornillos 2','Cargols 2'],['Bolts 3','Tornillos 3','Cargols 3'],['Zigzag','Zigzag','Ziga-zaga'],['3 Lines','3 líneas','3 línies'],
+['Moon','Luna','Lluna'],['Bump 2','Empujón 2','Empenta 2'],['3 Gaps','3 huecos','3 forats'],['Fall','Cae','Cau'],['Top','Cima','Cim'],
+['Back 2','Vuelve 2','Torna 2'],['Hit 2','Golpe 2','Cop 2'],['Big Top','Gran cima','Gran cim'],['Zigzag 2','Zigzag 2','Ziga-zaga 2'],['Big One','El grande','El gran'],
+['Kick','Patada','Puntada'],['Ninja Rock','Roca ninja','Roca ninja'],['Way Down','Muy abajo','Molt avall'],['Ninja Up','Ninja arriba','Ninja amunt'],['Ninja Stick','Palo ninja','Pal ninja'],
+['2 Ninjas','2 ninjas','2 ninges'],['Kick Back','Patada atrás','Puntada enrere'],['Ninja Drop','Caída ninja','Caiguda ninja'],['Ninja Ramp','Rampa ninja','Rampa ninja'],['Master','Maestro','Mestre'],
+['Frog','Rana','Granota'],['Tiger','Tigre','Tigre'],['Elephant','Elefante','Elefant'],['Frog Rock','Rana y roca','Granota i roca'],['2 Tigers','2 tigres','2 tigres'],
+['Hop','Salto','Salt'],['Blow','Soplido','Bufada'],['Hop Back','Salto atrás','Salt enrere'],['Tiger Rock','Tigre y roca','Tigre i roca'],['The End','El final','El final'],
+['Thin Ice','Hielo fino','Gel prim'],['Fast','Rápido','Ràpid'],['2 Ices','2 hielos','2 gels'],['Ice Up','Hielo arriba','Gel amunt'],['Ice Rock','Roca y hielo','Roca i gel'],
+['Ice Bolts','Tornillos fríos','Cargols freds'],['Ice Bump','Empujón helado','Empenta gelada'],['Ice Back','Vuelta helada','Volta gelada'],['Ice Hill','Colina helada','Turó gelat'],['Ice King','Rey del hielo','Rei del gel'],
+['Jelly','Gelatina','Gelatina'],['Big Jump','Gran salto','Gran salt'],['2 Jellies','2 gelatinas','2 gelatines'],['Jelly Rock','Roca y gelatina','Roca i gelatina'],['Catch','Atrápalo','Atrapa’l'],
+['Jelly Bolts','Tornillos blandos','Cargols tous'],['Candy Bump','Empujón dulce','Empenta dolça'],['Boing Back','Boing atrás','Boing enrere'],['Zig Boing','Zig boing','Zig boing'],['Candy King','Rey dulce','Rei dolç'],
+['Swim','A nadar','A nedar'],['Puffer','Pez globo','Peix globus'],['Bubbles','Burbujas','Bombolles'],['Push Back','Corriente','Corrent'],['Up and Over','Por encima','Per sobre'],
+['Sea Rock','Roca marina','Roca marina'],['Sea Bolts','Tornillos mojados','Cargols molls'],['Up and Back','Sube y vuelve','Puja i torna'],['Sea Bump','Empujón marino','Empenta marina'],['Sea King','Rey del mar','Rei del mar'],
+['Stone Ride','Paseo en piedra','Passeig en pedra'],['Lava Lift','Ascensor de lava','Ascensor de lava'],['Red Button','Botón rojo','Botó vermell'],['2 Rides','2 paseos','2 passeigs'],['Hot Bolts','Tornillos de lava','Cargols de lava'],
+['Hot Bump','Empujón de lava','Empenta de lava'],['Ride Back','Ida y vuelta','Anar i tornar'],['Button Lift','Botón y ascensor','Botó i ascensor'],['Volcano King','Rey del volcán','Rei del volcà'],
+['Magic Door','Puerta mágica','Porta màgica'],['Far Door','Puerta lejana','Porta llunyana'],['Magic Jelly','Gelatina mágica','Gelatina màgica'],['Magic Swim','Baño mágico','Bany màgic'],['Magic Stone','Piedra mágica','Pedra màgica'],
+['Rock and Door','Roca y puerta','Roca i porta'],['2 Doors','2 puertas','2 portes'],['Up and Away','Arriba y lejos','Amunt i lluny'],['Bump Door','Empujón y puerta','Empenta i porta'],['Magic King','Rey mágico','Rei màgic'],
+]);
+const TEXTS=table([
+// Buttons and screens
+['Play','Jugar','Juga'],['Worlds','Mundos','Mons'],['Name','Nombre','Nom'],['Privacy','Privacidad','Privacitat'],['Back','Atrás','Enrere'],['Again','Otra vez','Un altre cop'],['Next','Siguiente','Següent'],
+['Universe 1','Universo 1','Univers 1'],['Universe 2','Universo 2','Univers 2'],['Universe 2 is locked. {} of {}','El universo 2 está cerrado. {} de {}','L’univers 2 està tancat. {} de {}'],
+["What's your name?",'¿Cómo te llamas?','Com et dius?'],['You win!','¡Has ganado!','Has guanyat!'],['You win, {}!','¡Has ganado, {}!','Has guanyat, {}!'],
+['You did it!','¡Lo has logrado!','Ho has aconseguit!'],['{} done!','¡{}: superado!','{}: superat!'],['Great job!','¡Muy bien!','Molt bé!'],['Great job, {}!','¡Muy bien, {}!','Molt bé, {}!'],
+['Gold star!','¡Estrella de oro!','Estrella d’or!'],['{} for gold!','¡Oro con {}!','Or amb {}!'],[', ',' y ',' i '],['line','línea','línia'],['lines','líneas','línies'],['rock','roca','roca'],['rocks','rocas','roques'],
+['3, 2, 1!','¡3, 2, 1!','3, 2, 1!'],['Erase first!','¡Borra primero!','Esborra primer!'],['Draw on the dots!','¡Repasa los puntos!','Ressegueix els punts!'],['Oops! Ask a grown-up.','¡Uy! Avisa a un adulto.','Ui! Avisa un adult.'],
+// Read aloud by screen readers
+['Play area: draw with your finger','Zona de juego: dibuja con el dedo','Zona de joc: dibuixa amb el dit'],['Choose a level','Elige un nivel','Tria un nivell'],['Ask the robot for a hint','Pide una pista al robot','Demana una pista al robot'],
+['Erase the last drawing','Borra el último dibujo','Esborra l’últim dibuix'],['Restart the level','Reinicia el nivel','Reinicia el nivell'],['Music','Música','Música'],['Language','Idioma','Idioma'],['Change your name','Cambia tu nombre','Canvia el teu nom'],
+['Crayon color','Color de la cera','Color de la cera'],['Red crayon','Cera roja','Cera vermella'],['Yellow crayon','Cera amarilla','Cera groga'],['Green crayon','Cera verde','Cera verda'],['Blue crayon','Cera azul','Cera blava'],['Pink crayon','Cera rosa','Cera rosa'],
+// What to do in each level (di)
+['Make a rock!','¡Haz una roca!','Fes una roca!'],['Fix the gap!','¡Tapa el hueco!','Tapa el forat!'],['Hot lava!','¡Lava caliente!','Lava calenta!'],['Go up!','¡Sube!','Puja!'],['Fix 2 gaps!','¡Tapa 2 huecos!','Tapa 2 forats!'],
+['Go down!','¡Baja!','Baixa!'],['Go way up!','¡Sube muy alto!','Puja molt amunt!'],['Rock and gap!','¡Roca y hueco!','Roca i forat!'],['Go up 2 steps!','¡Sube 2 peldaños!','Puja 2 esglaons!'],['Drop him down!','¡Hazlo caer!','Fes-lo caure!'],
+['Use the 2 bolts!','¡Usa los 2 tornillos!','Usa els 2 cargols!'],['Go up and over!','¡Sube y pasa!','Puja i passa!'],['Bump him!','¡Empújalo!','Empeny-lo!'],['Bump him up!','¡Empújalo arriba!','Empeny-lo amunt!'],['Bump and gap!','¡Empujón y hueco!','Empenta i forat!'],
+['Turn him back!','¡Haz que vuelva!','Fes que torni!'],['Use the 4 bolts!','¡Usa los 4 tornillos!','Usa els 4 cargols!'],['Ramp and bolts!','¡Rampa y tornillos!','Rampa i cargols!'],['Down and back!','¡Baja y vuelve!','Baixa i torna!'],['Up and over!','¡Sube y pasa!','Puja i passa!'],
+['Go to the rocket!','¡Ve al cohete!','Ves al coet!'],['Fix 3 gaps!','¡Tapa 3 huecos!','Tapa 3 forats!'],['Go down slow!','¡Baja despacio!','Baixa a poc a poc!'],['Go to the top!','¡Ve a la cima!','Ves al cim!'],['Bump, 2 gaps!','¡Empujón, 2 huecos!','Empenta, 2 forats!'],['Way up high!','¡Muy, muy alto!','Molt, molt amunt!'],
+['Get to the ninja!','¡Llega al ninja!','Arriba al ninja!'],['Kick, kick!','¡Patada, patada!','Puntada, puntada!'],['Kick him back!','¡Patada y vuelve!','Puntada i torna!'],['Line and ramp!','¡Línea y rampa!','Línia i rampa!'],
+['Get to the frog!','¡Llega a la rana!','Arriba a la granota!'],['Go over the tiger!','¡Pasa sobre el tigre!','Passa sobre el tigre!'],['Over the wall!','¡Salta el muro!','Salta el mur!'],['Go over 2 tigers!','¡Pasa 2 tigres!','Passa 2 tigres!'],['Slide to the frog!','¡Baja a la rana!','Baixa a la granota!'],
+['Hop him back!','¡Salta y vuelve!','Salta i torna!'],['Rock and tiger!','¡Roca y tigre!','Roca i tigre!'],['Go over, then up!','¡Pasa y sube!','Passa i puja!'],
+['Thin ice!','¡Hielo fino!','Gel prim!'],['Fast! Go up!','¡Rápido! ¡Sube!','Ràpid! Puja!'],['Thin ice twice!','¡Hielo fino 2 veces!','Gel prim 2 cops!'],['Over, then up!','¡Pasa y sube!','Passa i puja!'],['Rock on ice!','¡Roca en el hielo!','Roca al gel!'],['Bolts and ice!','¡Tornillos y hielo!','Cargols i gel!'],
+['Bump him over!','¡Empújalo al otro lado!','Empeny-lo enllà!'],['Ice, up, ice!','¡Hielo, sube, hielo!','Gel, puja, gel!'],['Bump, ice, up, ice!','¡Empuja y sube!','Empeny i puja!'],
+['Jump on the jelly!','¡Salta en la gelatina!','Salta a la gelatina!'],['Jump, then land!','¡Salta y aterriza!','Salta i aterra!'],['Boing, boing!','¡Boing, boing!','Boing, boing!'],['Rock, then boing!','¡Roca y boing!','Roca i boing!'],['Jump and land!','¡Salta y aterriza!','Salta i aterra!'],
+['Bolts and jelly!','¡Tornillos y gelatina!','Cargols i gelatina!'],['Bump, then boing!','¡Empujón y boing!','Empenta i boing!'],['Boing! Go back!','¡Boing! ¡Vuelve!','Boing! Torna!'],['Down, boing, up!','¡Baja, boing, sube!','Baixa, boing, puja!'],['Bump, boing, land!','¡Empuja y aterriza!','Empeny i aterra!'],
+['Go for a swim!','¡Ve a nadar!','Ves a nedar!'],['Not the fish!','¡Cuidado con el pez!','Compte amb el peix!'],['Ride the bubbles!','¡Sube en las burbujas!','Puja a les bombolles!'],['It pushes back!','¡El agua empuja!','L’aigua empeny!'],['Bubbles, then line!','¡Burbujas y línea!','Bombolles i línia!'],
+['Rock, then swim!','¡Roca y a nadar!','Roca i a nedar!'],['Bolts, then swim!','¡Tornillos y a nadar!','Cargols i a nedar!'],['Up, then back!','¡Sube y vuelve!','Puja i torna!'],['Bump, swim, up!','¡Empuja, nada, sube!','Empeny, neda, puja!'],['Bump, bubbles, line!','¡Empujón y burbujas!','Empenta i bombolles!'],
+['Ride the stone!','¡Sube a la piedra!','Puja a la pedra!'],['Up we go!','¡Vamos arriba!','Anem amunt!'],['Press the button!','¡Pulsa el botón!','Prem el botó!'],['Down, then back!','¡Baja y vuelve!','Baixa i torna!'],['Ride, then lift!','¡Piedra y ascensor!','Pedra i ascensor!'],['Bolts, then ride!','¡Tornillos y piedra!','Cargols i pedra!'],
+['Bump, then ride!','¡Empujón y piedra!','Empenta i pedra!'],['Fall, then ride back!','¡Cae y vuelve!','Cau i torna!'],['Wake up the stone!','¡Despierta a la piedra!','Desperta la pedra!'],['Button, bump, ride!','¡Botón y empujón!','Botó i empenta!'],
+['Go in the door!','¡Entra por la puerta!','Entra per la porta!'],['Where do you go?','¿Adónde vas?','On vas?'],['Door, then boing!','¡Puerta y boing!','Porta i boing!'],['Door, then swim!','¡Puerta y a nadar!','Porta i a nedar!'],['Door, then stone!','¡Puerta y piedra!','Porta i pedra!'],['Rock, then door!','¡Roca y puerta!','Roca i porta!'],
+['Star door, moon door!','¡Estrella y luna!','Estrella i lluna!'],['Up, then the door!','¡Sube a la puerta!','Puja a la porta!'],['Bump, door, boing!','¡Empujón y puerta!','Empenta i porta!'],['Bump, up, door!','¡Empuja y sube!','Empeny i puja!'],
+// Hints (pi)
+['Hold on the hill!','¡Deja el dedo arriba!','Deixa el dit a dalt!'],['Hold to make a rock!','¡Deja el dedo: roca!','Deixa el dit: roca!'],['Line, then hold!','¡Línea y deja el dedo!','Línia i deixa el dit!'],['2 lines, then hold!','¡2 líneas y deja el dedo!','2 línies i deixa el dit!'],
+['Draw a line!','¡Dibuja una línea!','Dibuixa una línia!'],['Draw 2 lines!','¡Dibuja 2 líneas!','Dibuixa 2 línies!'],['Draw 3 lines!','¡Dibuja 3 líneas!','Dibuixa 3 línies!'],['Draw a slide!','¡Dibuja un tobogán!','Dibuixa un tobogan!'],['Draw 2 slides!','¡Dibuja 2 toboganes!','Dibuixa 2 tobogans!'],['Draw 3 slides!','¡Dibuja 3 toboganes!','Dibuixa 3 tobogans!'],
+['Draw a ramp!','¡Dibuja una rampa!','Dibuixa una rampa!'],['Draw 2 ramps!','¡Dibuja 2 rampas!','Dibuixa 2 rampes!'],['Draw 3 ramps!','¡Dibuja 3 rampas!','Dibuixa 3 rampes!'],['Draw a long ramp!','¡Haz una rampa larga!','Fes una rampa llarga!'],['Draw a long stick!','¡Haz un palo largo!','Fes un pal llarg!'],
+['Slide, then rock!','¡Tobogán y roca!','Tobogan i roca!'],['1 line, 2 bolts!','¡1 línea, 2 tornillos!','1 línia, 2 cargols!'],['2 lines, 4 bolts!','¡2 líneas, 4 tornillos!','2 línies, 4 cargols!'],['Ramp, then stick!','¡Rampa y palo!','Rampa i pal!'],['Line, then stick!','¡Línea y palo!','Línia i pal!'],['2 lines, then stick!','¡2 líneas y palo!','2 línies i pal!'],['3 lines, then stick!','¡3 líneas y palo!','3 línies i pal!'],
+['Slide on the right!','¡Tobogán a la derecha!','Tobogan a la dreta!'],['Slide, then line!','¡Tobogán y línea!','Tobogan i línia!'],['Right, then left!','¡Derecha e izquierda!','Dreta i esquerra!'],['Draw over the ice!','¡Dibuja sobre el hielo!','Dibuixa sobre el gel!'],['Line, then ramp!','¡Línea y rampa!','Línia i rampa!'],['Bolts, then line!','¡Tornillos y línea!','Cargols i línia!'],
+['Line on the bolts!','¡Línea en los tornillos!','Línia als cargols!'],['Swim, then 2 lines!','¡Nada y 2 líneas!','Neda i 2 línies!'],['Line low, line high!','¡Línea abajo y arriba!','Línia a baix i a dalt!'],['Line up, line down!','¡Línea arriba y abajo!','Línia a dalt i a baix!'],['Line, lift, line!','¡Línea, ascensor, línea!','Línia, ascensor, línia!'],
+['Draw on the button!','¡Dibuja en el botón!','Dibuixa al botó!'],['Line and button!','¡Línea y botón!','Línia i botó!'],['2 lines and button!','¡2 líneas y botón!','2 línies i botó!'],['2 lines, button, stick!','¡2 líneas, botón, palo!','2 línies, botó, pal!'],
+]);
+let lang=null;try{lang=localStorage.getItem('dino-language')}catch(e){}
+if(!LANGS.includes(lang))lang=LANGS.find(l=>(navigator.language||'').toLowerCase().split('-')[0]===l)||'en'; // until one is chosen, the language of the device
+const untranslated=new Set(); // read by the tests
+function tr(s,values=[],from=TEXTS){let r=s;if(lang!=='en'){r=from.get(s)?.[LANGS.indexOf(lang)-1];if(r===undefined){untranslated.add(s);r=s}}let i=0;return r.replace(/\{\}/g,()=>values[i++])}
+const trName=s=>tr(s,[],NAMES);
+
 /* ---------- STATE ---------- */
 // Player's name: asked for the first time and only saved on the device. null = not asked yet; '' = chose not to give it.
 let nombre=null;try{nombre=localStorage.getItem('dino-nombre')}catch(e){}
@@ -296,7 +375,7 @@ function carga(i){
   botes=0;gomas=(L.goma||[]).map(([a,b,y,f,pared])=>{const [x0,y0,x1,y1]=pared?[a-.35,b,a+.35,y]:[a,y,b,y+.7],q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],o={x0,y0,x1,y1,f,pared,q,t:-9,body:W.createBody()};o.body.createFixture(P.Polygon(q.map(z=>V(...z))),{friction:0,restitution:.6});return o});botan();uni=uniDe(L.m);
   // On ice the dino slides; drawings grip, so that ramps do not slip away
   if(L.hielo)W.on('pre-solve',c=>{const a=c.getFixtureA().getBody(),b=c.getFixtureB().getBody();if(a===tito&&b===s||b===tito&&a===s)c.setFriction(.03)});
-  nace();$('titulo').textContent=i+1;$('voz').textContent=L.di;ver();document.body.style.background=MUNDOS[L.m].c;fondo();
+  nace();$('titulo').textContent=i+1;$('voz').textContent=tr(L.di);ver();document.body.style.background=MUNDOS[L.m].c;fondo();
 }
 // Thin ice: it holds for an instant and breaks. It goes back in place with the dino.
 let finos=[];
@@ -391,7 +470,7 @@ function recupera(){if(!guardado)return;({W,tito,objs,bolts,trazos,fallos,pista,
 // A player who asked for help and has drawings in the way cannot win even by following the hint well: the robot says to erase first.
 // aviso: 0 not needed, 1 on screen, 2 the child asked for the hint anyway (goes back to 0 with the next stroke)
 let aviso=0,todo=false,veces=0; // todo ("all"): every drawing must go, because we cannot tell which one fails or because the warning was already given and erasing only what was in the way was not enough
-const esRoca=s=>s.length>9,dice=()=>aviso===1?'Erase first!':!pista?L.di:pista<2?L.pi:'Draw on the dots!';
+const esRoca=s=>s.length>9,dice=()=>tr(aviso===1?'Erase first!':!pista?L.di:pista<2?L.pi:'Draw on the dots!');
 function avisa(v){aviso=v;if(v===1)veces++;else if(!objs.some(enMedio))veces=0;$('deshacer').classList.toggle('mira',v===1);$('voz').textContent=dice()}
 const puntos=o=>o.p.map(z=>{const q=o.body.getWorldPoint(V(...z));return[q.x,q.y]});
 const cubre=(p,s)=>s.every(q=>p.some(z=>dist(z,q)<.9)); // line p covers the whole dotted line s
@@ -414,7 +493,7 @@ const faltan=()=>objs.filter(o=>!o.viejo&&enMedio(o)).length<pista-1&&!L.sol.sli
 function aguarda(borrado){if(espera||pista<2||!L.rueda&&!borrado||!faltan())return;const t=tito.getPosition();if(Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.3)nube(t.x,t.y);nace();quieto=0;if(L.rueda){tito.setActive(false);espera=true}}
 function paso(){reloj+=1/60;let rodando=false;for(let c=tito.getContactList();c;c=c.next)if(c.contact.isTouching())rodando=true;const p0=tito.getPosition().clone(),v0=tito.getLinearVelocity().clone();W.step(1/60,8,4);if(rodando)impulso(p0,v0);cruje();bota();flota();navega();cruzaPuerta();const t=tito.getPosition();if(estado!=='juega')return;
   const [mx,my]=L.meta;if(Math.abs(t.x-mx)<.7&&t.y>my-1.9&&t.y<my+.1){estado='gana';tWin=0;W.destroyBody(tito);tito={getPosition:()=>V(mx,my-1),getAngle:()=>0};
-    const e=trazos<=L.sol.length,nuevo=!est(nv);hechos[L.id]=Math.max(est(nv),e?2:1);guarda();if(nuevo&&!faltaEn(L.m))porCelebrar=L.m;$('voz').textContent='3, 2, 1!';return}
+    const e=trazos<=L.sol.length,nuevo=!est(nv);hechos[L.id]=Math.max(est(nv),e?2:1);guarda();if(nuevo&&!faltaEn(L.m))porCelebrar=L.m;$('voz').textContent=tr('3, 2, 1!');return}
   const lava=(L.lava||[]).some(([a,b,y])=>t.x>a&&t.x<b&&t.y+R*.6>y);
   const v=tito.getLinearVelocity();quieto=Math.hypot(v.x,v.y)<.12&&Math.hypot(t.x-L.tito[0],t.y-L.tito[1])>.8?quieto+1/60:0;
   if(espera){if(!faltan()){espera=false;tito.setActive(true);cambio=[reloj,fallos]}}
@@ -588,7 +667,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(dedo!==null||estado!
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==dedo||!trazo||trazo.roca)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=pt(q);ini.m=Math.max(ini.m,dist(p,ini.p));if(!ini.tito||ini.m>.35)anade(p)}});
 const arriba=p=>{let y=p[1],n=0;while(n++<25&&L.suelo.some(z=>dentro([p[0],y+.25],z)))y-=.08;return n<25?[p[0],y]:p};
 const redondo=(c,r)=>Array.from({length:25},(_,i)=>[c[0]+r*Math.cos(i/24*TAU),c[1]+r*Math.sin(i/24*TAU)]);
-const suelta=e=>{if(e.pointerId!==dedo)return;dedo=null;const t=trazo;trazo=null;if(!t||estado!=='juega')return;if(t.roca){if(e.type==='pointerup')crea(redondo(ini.p,t.roca),color);return}if(ini.tito&&ini.m<=.35){if(aviso!==1)$('voz').textContent=L.di;return}if(e.type==='pointerup')crea(t.p,color)};
+const suelta=e=>{if(e.pointerId!==dedo)return;dedo=null;const t=trazo;trazo=null;if(!t||estado!=='juega')return;if(t.roca){if(e.type==='pointerup')crea(redondo(ini.p,t.roca),color);return}if(ini.tito&&ini.m<=.35){if(aviso!==1)$('voz').textContent=tr(L.di);return}if(e.type==='pointerup')crea(t.p,color)};
 cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',suelta);
 for(const n of['contextmenu','selectstart','gesturestart'])document.addEventListener(n,e=>e.target.id!=='nombre'&&e.preventDefault());
 addEventListener('keydown',e=>{if(tapado()||viajando||!$('fin').hidden)return;if(e.key==='z'&&(e.ctrlKey||e.metaKey))borra()});
@@ -597,6 +676,13 @@ $('ceras').innerHTML=CERAS.map((c,i)=>`<button aria-pressed="${!i}" aria-label="
 $('deshacer').onclick=()=>estado==='juega'&&borra();$('otra').onclick=reinicia;$('rep').onclick=()=>carga(nv);
 $('robot').onclick=()=>{if(estado!=='juega')return;if(!aviso&&atasco()){pista=pista||1;return avisa(1)}if(pista===1)objs.forEach(o=>o.viejo=estorba(o));pista=Math.min(pista+1,L.sol.length+1);avisa(aviso?2:0);aguarda()};
 $('sigue').onclick=()=>siguiente()?viaja(nv+1):verMundos();
+/* ---------- LANGUAGE SELECTOR ----------
+   Only on the title screen. Texts written in the HTML carry data-t; the rest are translated when their screen is shown. */
+const FIXED=[...document.querySelectorAll('[data-t]')].map(e=>[e,e.textContent]),LABELS=[...document.querySelectorAll('[aria-label]:not([lang])')].map(e=>[e,e.getAttribute('aria-label')]);
+const langButtons=[...$('languages').children];
+function applyLanguage(){document.documentElement.lang=lang;FIXED.forEach(([e,s])=>e.textContent=tr(s));LABELS.forEach(([e,s])=>e.setAttribute('aria-label',tr(s)));$('quien').textContent=nombre||tr('Name');
+  langButtons.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));for(const e of $('politica').children)if(e.lang)e.hidden=e.lang!==lang;if(L&&estado==='juega')$('voz').textContent=dice()}
+langButtons.forEach(b=>b.onclick=()=>{lang=b.lang;try{localStorage.setItem('dino-language',lang)}catch(_){}applyLanguage()});applyLanguage();
 /* ---------- SCREENS ----------
    title > worlds > levels of a world > game. Winning the last missing level of a world shows the party. An unfinished game is kept until another level is loaded. */
 const PANTALLAS=['portada','mundos','lista','fiesta'],tapado=()=>[...PANTALLAS,'hola','privacidad'].some(i=>!$(i).hidden);
@@ -604,23 +690,23 @@ function ver(id){for(const p of PANTALLAS)$(p).hidden=p!==id;$('fin').hidden=tru
 const aMedias=()=>L&&estado==='juega',pendiente=()=>Math.max(0,NIV.findIndex((_,i)=>!est(i)));
 const estrella=(e,al=1)=>`<svg width="30" height="29" viewBox="0 0 48 46" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" fill="${e===2?'#ffd23f':e?'#fff':'none'}" opacity="${al}"><path d="M24 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 18l14-2z"/></svg>`;
 const ganados=m=>{const v=NIV.flatMap((n,i)=>n.m===m?[est(i)]:[]);return`<span class="n">${estrella(v.every(e=>e===2)?2:1)}${v.filter(e=>e).length}/${v.length}</span>`};
-function verPortada(){cielo('portada',true);$('quien').textContent=nombre||'Name';ver('portada')}
+function verPortada(){cielo('portada',true);$('quien').textContent=nombre||tr('Name');ver('portada')}
 // Universe 2 opens when every level of universe 1 is won
 let uni=0;const BASE=NIV.filter(n=>!uniDe(n.m)).length,superados=()=>NIV.filter((n,i)=>!uniDe(n.m)&&est(i)).length,PRUEBA=location.hash==='#prueba',abierto=()=>PRUEBA||superados()===BASE; // #prueba: only set by the test APK
 const CANDADO=`<svg viewBox="0 0 30 30" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M9 14V9a6 6 0 0 1 12 0v5"/><rect x="5" y="13" width="20" height="14" rx="3" fill="#ffd23f"/><path d="M15 18v4"/></svg>`;
 const siguiente=()=>nv+1<NIV.length&&uniDe(NIV[nv+1].m)===uniDe(NIV[nv].m);
-function verMundos(){const a=NIV[aMedias()?nv:pendiente()].m,p=$('puerta'),ab=abierto(),otro=uni?'Universe 1':'Universe 2';if(!ab)uni=0;cielo('mundos',false);
-  document.querySelector('#mundos h2').textContent=uni?'Universe 2':'Worlds';p.className=ab&&!uni?'abre':'';p.innerHTML=ab?otro:`${CANDADO}<span>${superados()}/${BASE}</span>`;p.setAttribute('aria-label',ab?otro:`Universe 2 is locked. ${superados()} of ${BASE}`);
+function verMundos(){const a=NIV[aMedias()?nv:pendiente()].m,p=$('puerta'),ab=abierto(),otro=tr(uni?'Universe 1':'Universe 2');if(!ab)uni=0;cielo('mundos',false);
+  document.querySelector('#mundos h2').textContent=tr(uni?'Universe 2':'Worlds');p.className=ab&&!uni?'abre':'';p.innerHTML=ab?otro:`${CANDADO}<span>${superados()}/${BASE}</span>`;p.setAttribute('aria-label',ab?otro:tr('Universe 2 is locked. {} of {}',[superados(),BASE]));
   p.onclick=ab?()=>cruzaUniverso(1-uni):()=>{if(p.animate&&!quietud())p.animate([0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),{duration:350})};
   const mios=MUNDOS.filter((_,m)=>uniDe(m)===uni).length;$('planetas').style.gridTemplateColumns=mios<5?`repeat(${mios},minmax(0,${Math.round(cw*.2)}px))`:'';
-  $('planetas').replaceChildren(...MUNDOS.flatMap((w,m)=>{if(uniDe(m)!==uni)return[];const b=document.createElement('button');b.innerHTML=`<span>${w.n}</span>${ganados(m)}`;b.prepend(planeta(m));if(m===a)b.className='aqui';b.onclick=()=>verNiveles(m);return b}));ver('mundos')}
+  $('planetas').replaceChildren(...MUNDOS.flatMap((w,m)=>{if(uniDe(m)!==uni)return[];const b=document.createElement('button');b.innerHTML=`<span>${trName(w.n)}</span>${ganados(m)}`;b.prepend(planeta(m));if(m===a)b.className='aqui';b.onclick=()=>verNiveles(m);return b}));ver('mundos')}
 let porCelebrar=null; // world just finished; kept until the party is shown
 const faltaEn=m=>NIV.some((n,i)=>n.m===m&&!est(i));
 function celebra(){const m=porCelebrar;porCelebrar=null;uni=uniDe(m);const mios=MUNDOS.map((_,k)=>k).filter(k=>uniDe(k)===uni),p=mios.indexOf(m),sig=[...mios.slice(p+1),...mios.slice(0,p)].find(faltaEn),todo=sig===undefined,v=NIV.flatMap((n,i)=>(todo?uniDe(n.m)===uni:n.m===m)?[est(i)]:[]);
   const [,txt,vuelo,bot,conf]=$('fiesta').children;cielo('fiesta',false);
-  $('fiT').textContent=todo?'You did it!':MUNDOS[m].n+' done!';txt.lastChild.textContent=nombre?`Great job, ${nombre}!`:'Great job!';txt.lastChild.insertAdjacentHTML('beforeend',`<span class="n">${estrella(2)}${v.filter(e=>e===2).length}/${v.length}</span>`);
+  $('fiT').textContent=todo?tr('You did it!'):tr('{} done!',[trName(MUNDOS[m].n)]);txt.lastChild.textContent=nombre?tr('Great job, {}!',[nombre]):tr('Great job!');txt.lastChild.insertAdjacentHTML('beforeend',`<span class="n">${estrella(2)}${v.filter(e=>e===2).length}/${v.length}</span>`);
   vuelo.className=todo?'vuelo':'vuelo dos';vuelo.replaceChildren(...(todo?mios.map(planeta):[planeta(m),planeta(sig)]));
-  const boton=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b};
+  const boton=(t,f,c)=>{const b=document.createElement('button');b.textContent=tr(t);b.className=c;b.onclick=f;return b};
   bot.replaceChildren(boton('Worlds',verMundos,todo&&uni?'si':''),...(todo?uni?[]:[boton('Universe 2',()=>cruzaUniverso(1),'si')]:[boton('Next',()=>viaja(NIV.findIndex((n,i)=>n.m===sig&&!est(i))),'si')]));
   conf.innerHTML=Array.from({length:36},(_,i)=>`<b style="left:${(i*37+11)%100}%;background:${CERAS[i%5]};animation-duration:${2.4+i%7*.35}s;animation-delay:${i%9*.18}s"></b>`).join('');
   ver('fiesta');bot.lastChild.focus({preventScroll:true});
@@ -629,7 +715,7 @@ function celebra(){const m=porCelebrar;porCelebrar=null;uni=uniDe(m);const mios=
     i.style.transform=p[4];if(i.animate&&!quietud())i.animate(p.map(transform=>({transform})),{duration:2200,delay:500,fill:'backwards',easing:'ease-in-out'})}}
 function verNiveles(m){if(porCelebrar!==null)return celebra();uni=uniDe(m);let a=aMedias()&&L.m===m?nv:NIV.findIndex((n,i)=>n.m===m&&!est(i));
   $('lista').style.background=MUNDOS[m].c;
-  $('lista').innerHTML=`<div class="t"><button id="cierra">Back</button><h2>${MUNDOS[m].n}</h2>${ganados(m)}</div><div class="g">${NIV.map((n,i)=>n.m===m?`<button data-i="${i}"${i===a?' class="aqui"':''}><b>${i+1}</b>${n.n}${estrella(est(i),est(i)?1:.3)}</button>`:'').join('')}</div>`;
+  $('lista').innerHTML=`<div class="t"><button id="cierra">${tr('Back')}</button><h2>${trName(MUNDOS[m].n)}</h2>${ganados(m)}</div><div class="g">${NIV.map((n,i)=>n.m===m?`<button data-i="${i}"${i===a?' class="aqui"':''}><b>${i+1}</b>${trName(n.n)}${estrella(est(i),est(i)?1:.3)}</button>`:'').join('')}</div>`;
   $('cierra').onclick=verMundos;$('lista').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;i===nv&&aMedias()?ver():viaja(i)});ver('lista')}
 // Background of the title and worlds screens; only repainted if the size changes
 function cielo(id,conCohete){const cn=$(id).querySelector('canvas'),q=Math.min(DPR,Math.sqrt(1.4e6/(cw*ch))),k=ch/10*q,w=cw/ch*10,o=id==='portada'?0:uni,t=cw+'x'+ch+'u'+o;if(cn.dataset.t===t)return;cn.dataset.t=t;cn.width=cw*q;cn.height=ch*q;
@@ -698,18 +784,18 @@ function pide(){$('nombre').value=nombre||'';$('hola').hidden=false;$('nombre').
 // Android Back button: goes up one screen. Returns 0 if the app should close.
 window.atras=()=>{if(viajando)return 1;for(const i of['privacidad','hola'])if(!$(i).hidden){$(i).hidden=true;despues=null;return 1}
   if(!$('portada').hidden)return 0;if(!$('mundos').hidden)verPortada();else if(!$('lista').hidden||!$('fiesta').hidden)verMundos();else verNiveles(L.m);return 1};
-$('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.trim().replace(/\s+/g,' ');try{localStorage.setItem('dino-nombre',nombre)}catch(_){}$('nombre').blur();$('hola').hidden=true;$('quien').textContent=nombre||'Name';const f=despues;despues=null;f?.()};
+$('hola').firstChild.onsubmit=e=>{e.preventDefault();nombre=$('nombre').value.trim().replace(/\s+/g,' ');try{localStorage.setItem('dino-nombre',nombre)}catch(_){}$('nombre').blur();$('hola').hidden=true;$('quien').textContent=nombre||tr('Name');const f=despues;despues=null;f?.()};
 // What to draw for gold, by name: lines and rocks
-const oro=()=>{const r=L.sol.filter(esRoca).length,n=L.sol.length-r;return[n&&`${n} line${n>1?'s':''}`,r&&`${r} rock${r>1?'s':''}`].filter(Boolean).join(', ')+' for gold!'};
-function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?`You win, ${nombre}!`:'You win!';const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?'Gold star!':oro();$('sigue').textContent=siguiente()?'Next':'Worlds';$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
+const oro=()=>{const r=L.sol.filter(esRoca).length,n=L.sol.length-r;return tr('{} for gold!',[[n&&`${n} ${tr(n>1?'lines':'line')}`,r&&`${r} ${tr(r>1?'rocks':'rock')}`].filter(Boolean).join(tr(', '))])};
+function final(){estado='fin';if(porCelebrar!==null)return celebra();$('ft').textContent=nombre?tr('You win, {}!',[nombre]):tr('You win!');const m=est(nv)===2&&trazos<=L.sol.length;$('est').setAttribute('fill',m?'#ffd23f':'#fff');$('fp').textContent=m?tr('Gold star!'):oro();$('sigue').textContent=tr(siguiente()?'Next':'Worlds');$('fin').hidden=false;$('sigue').focus({preventScroll:true})}
 function bucle(t){const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(tapado()){requestAnimationFrame(bucle);return}if(trazo&&ini&&!ini.tito&&ini.m<.3&&dedo!==null&&t-ini.t0>380&&libre(ini.p=arriba(ini.p)))trazo.roca=Math.min(1.050,.3+(t-ini.t0-380)/1400);if(estado!=='fin'&&!viajando){if(estado==='gana'){reloj+=dt;tWin+=dt;if(tWin>2.300)final()}else{acum+=dt;while(acum>=1/60&&estado==='juega'){acum-=1/60;paso()}}}pinta(dt);requestAnimationFrame(bucle)}
 /* Automated test: juego.probar(i) solves level i with its own hint */
-window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,vacias:()=>L.sol.filter(s=>!objs.some(o=>o.body&&(esRoca(s)?o.cer:cubre(puntos(o),s)))),dino:()=>{const t=tito.getPosition();return[t.x,t.y]},nivel:i=>NIV[i],probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
+window.juego={n:NIV.length,musica:()=>son&&{estado:son.state,dura:son.lista||0},trazos:()=>trazos,vacias:()=>L.sol.filter(s=>!objs.some(o=>o.body&&(esRoca(s)?o.cer:cubre(puntos(o),s)))),dino:()=>{const t=tito.getPosition();return[t.x,t.y]},nivel:i=>NIV[i],texts:i=>({name:trName(NIV[i].n),di:tr(NIV[i].di),pi:tr(NIV[i].pi)}),untranslated:()=>[...untranslated],probar(i,ruido=0,sol=NIV[i].sol){carga(i);const corre=s=>{for(let k=0;k<s*60&&estado==='juega';k++)paso()};corre(.5);
   for(const s of sol){trazo={p:[],l:0};const dx=(Math.random()-.5)*ruido,dy=-Math.random()*ruido;for(let k=1;k<s.length;k++)for(let j=k>1?1:0;j<=12;j++)anade([s[k-1][0]+(s[k][0]-s[k-1][0])*j/12+dx,s[k-1][1]+(s[k][1]-s[k-1][1])*j/12+dy]);const t=trazo;trazo=null;crea(t.p,color);corre(L.rueda?.5:1.200)}
   let q=0;for(;q<100&&estado==='juega';q++)corre(.3);window.juego.ultimo=objs.at(-1);return{nivel:i+1,gana:estado==='gana',seg:+(q*.3).toFixed(1),caidas:fallos,x:+tito.getPosition().x.toFixed(1)}},carga,nada(i){carga(i);for(let k=0;k<1500&&estado==='juega';k++)paso();return estado==='gana'?'WINS BY ITSELF':'ok '+fallos},sobra(i){const s=NIV[i].sol;for(let m=1;m<2**s.length-1;m++){const q=s.filter((_,k)=>m>>k&1);if(this.probar(i,0,q).gana)return`${q.length} of ${s.length} is enough`}return''},universo2:BASE,forma(p){carga(0);crea(p,color);const o=objs[0];return!o?'nothing':o.circulo?'round':o.cer?'filled':'line'}};
 function arranca(d){mide();if(NIV[d?.nv])carga(d.nv);else verPortada();setTimeout(estela,400);addEventListener('resize',mide);document.fonts?.ready.then(mide);requestAnimationFrame(bucle)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({nv}));
-if(!P)$('voz').textContent='No internet. Ask a grown-up.';
+if(!P)$('voz').textContent=tr('No internet. Ask a grown-up.');
 else if(hot?.ready)hot.ready(arranca);else arranca(hot?.data);
 }
 </script></body></html>

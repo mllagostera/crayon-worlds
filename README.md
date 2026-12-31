@@ -6,7 +6,7 @@
 
 Crayon Worlds is a physics puzzle game for Android, made for children aged 6 to 8. Everything the player draws turns into a real object: a line can be a bridge or a ramp, a circle is a rock that rolls, and a stick hung from a bolt swings and gives the dino a push.
 
-It has 100 levels in 10 worlds, plays fully offline, and has no ads or purchases.
+It has 100 levels in 10 worlds, plays fully offline, and has no ads or purchases. It can be played in English, Spanish or Catalan.
 
 ## Why we are making it
 
@@ -62,9 +62,9 @@ Trickier puzzles, unlocked by winning the first 50.
 
 - **100% offline.** The game needs no internet connection, and does not even ask Android for permission to use one.
 - **100% ad-free.** No ads and no purchases.
-- **We collect no data.** No accounts, no analytics, no tracking. The player's name (optional), the stars and the music setting are saved on the device, and we never receive them.
+- **We collect no data.** No accounts, no analytics, no tracking. The player's name (optional), the stars, the music setting and the language are saved on the device, and we never receive them.
 
-Read the full [privacy policy](docs/PRIVACY.md).
+Read the full privacy policy in [English](docs/PRIVACY.md), [Spanish](docs/PRIVACY.es.md) or [Catalan](docs/PRIVACY.ca.md).
 
 ## Credits
 
