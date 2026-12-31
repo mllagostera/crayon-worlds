@@ -1,4 +1,4 @@
-// La música empieza con el primer toque, se silencia, se recuerda y para al salir de la app.
+// Music starts with the first touch, can be muted, is remembered and stops when leaving the app.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -17,18 +17,18 @@ try {
   };
   const espera = (pag, estado) => pag.waitForFunction(e => juego.musica()?.estado === e, estado, {timeout: 5000});
   const pag = await abre();
-  assert.equal(await pag.evaluate(() => juego.musica()), null, 'No suena antes de tocar');
+  assert.equal(await pag.evaluate(() => juego.musica()), null, 'It does not play before a touch');
   await pag.click('#aMundos');
-  await pag.click('#listo'); // sin nombre. No lo guardes con addInitScript: Chromium pierde a veces lo escrito después
+  await pag.click('#listo'); // no name. Do not save it with addInitScript: Chromium sometimes loses what is written afterwards
   await espera(pag, 'running');
   await pag.waitForFunction(() => juego.musica().dura > 0, null, {timeout: 10000});
   const dura = await pag.evaluate(() => juego.musica().dura);
-  assert(dura > .15 + 3023981 / 44100, `El audio cubre el bucle entero (dura ${dura} s)`);
+  assert(dura > .15 + 3023981 / 44100, `The audio covers the whole loop (lasts ${dura} s)`);
 
   await pag.evaluate(() => pausa(true));
   await espera(pag, 'suspended');
   await pag.click('#planetas button');
-  assert.equal(await pag.evaluate(() => juego.musica().estado), 'suspended', 'Fuera de la app no vuelve a sonar');
+  assert.equal(await pag.evaluate(() => juego.musica().estado), 'suspended', 'Outside the app it does not play again');
   await pag.evaluate(() => { pausa(false); atras(); atras(); });
   await espera(pag, 'running');
 
@@ -37,27 +37,27 @@ try {
   assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false');
   await pag.evaluate(() => { pausa(true); pausa(false); });
   await pag.click('#aMundos');
-  assert.equal(await pag.evaluate(() => juego.musica().estado), 'suspended', 'Silenciada sigue en silencio');
+  assert.equal(await pag.evaluate(() => juego.musica().estado), 'suspended', 'Once muted it stays muted');
 
-  // En la partida hay otro botón, y los dos dicen lo mismo
+  // There is another button in the game, and both say the same
   await pag.locator('#planetas button').first().click(); await pag.locator('#lista [data-i]').first().click();
   assert.equal(await pag.getAttribute('#sonido', 'aria-pressed'), 'false');
   await pag.click('#sonido');
   await espera(pag, 'running');
   await pag.click('#sonido');
   await espera(pag, 'suspended');
-  assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'La portada también lo sabe');
+  assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'The title screen knows it too');
 
   await pag.reload();
   await pag.waitForFunction(() => window.juego);
-  assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'Se recuerda');
+  assert.equal(await pag.getAttribute('#musica', 'aria-pressed'), 'false', 'It is remembered');
   await pag.click('#aMundos');
-  assert.equal(await pag.evaluate(() => juego.musica()), null, 'Silenciada, ni se carga');
+  assert.equal(await pag.evaluate(() => juego.musica()), null, 'When muted, it is not even loaded');
   await pag.evaluate(() => atras());
   await pag.click('#musica');
   await espera(pag, 'running');
   assert.deepEqual(fallos, []);
-  console.log('Música correcta');
+  console.log('Music OK');
 } finally {
   await nav.close();
 }

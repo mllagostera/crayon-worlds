@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if (Build.VERSION.SDK_INT >= 28) { // usa también la zona de la cámara
+        if (Build.VERSION.SDK_INT >= 28) { // also use the camera area
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
                     ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -32,12 +32,12 @@ public class MainActivity extends Activity {
         web.setOnLongClickListener(v -> true);
         WebSettings ajustes = web.getSettings();
         ajustes.setJavaScriptEnabled(true);
-        ajustes.setDomStorageEnabled(true); // guarda las estrellas
+        ajustes.setDomStorageEnabled(true); // saves the stars
         ajustes.setTextZoom(100);
         ajustes.setSupportZoom(false);
-        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // las teclas de volumen, siempre para la música
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // volume keys always control the music
         setContentView(web);
-        // El APK de prueba abre el universo 2 sin superar los 50 niveles. La versión de Google Play no es depurable.
+        // The test APK opens universe 2 without winning the 50 levels. The Google Play version is not debuggable.
         boolean prueba = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         web.loadUrl("file:///android_asset/index.html" + (prueba ? "#prueba" : ""));
         if (Build.VERSION.SDK_INT >= 33) {
@@ -46,14 +46,14 @@ public class MainActivity extends Activity {
         }
     }
 
-    // El juego sube una pantalla; desde la portada, sale.
+    // The game goes up one screen; from the title screen, it closes.
     private void atras() {
         web.evaluateJavascript("window.atras?atras():0", r -> { if (!"1".equals(r)) finish(); });
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() { // Android 12 y anteriores
+    public void onBackPressed() { // Android 12 and earlier
         atras();
     }
 
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // pausa() para la música: web.onPause() no garantiza que se corte el sonido.
+    // pausa() stops the music: web.onPause() does not guarantee that the sound is cut.
     @Override protected void onPause() { web.evaluateJavascript("window.pausa&&pausa(true)", null); web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.pausa&&pausa(false)", null); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }

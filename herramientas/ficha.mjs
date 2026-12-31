@@ -1,6 +1,6 @@
-// Genera las imágenes de la ficha de Google Play en docs/ficha: icono, imagen destacada y capturas.
-// Uso: npm run preparar && node herramientas/ficha.mjs
-// Con «readme» genera solo las capturas del README, en docs/readme (JPEG pequeños, estas sí se guardan en el repositorio).
+// Generates the Google Play listing images in docs/ficha: icon, feature graphic and screenshots.
+// Usage: npm run preparar && node herramientas/ficha.mjs
+// With "readme" it only generates the README screenshots, in docs/readme (small JPEGs; these are kept in the repository).
 import {chromium} from 'playwright';
 import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -8,14 +8,14 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 
 const A = 'android/app/src/main/assets', D = 'docs/ficha';
-// Copia temporal del juego con las funciones de dibujo a la vista
+// Temporary copy of the game that exposes the drawing functions
 const tmp = mkdtempSync(join(tmpdir(), 'ficha-'));
 const html = readFileSync(`${A}/index.html`, 'utf8');
 const marca = 'window.juego = {';
-if (html.split(marca).length !== 2) throw new Error('No encuentro window.juego');
+if (html.split(marca).length !== 2) throw new Error('Cannot find window.juego');
 writeFileSync(join(tmp, 'index.html'), html.replace(marca, () => `window.arte = {
   sol, ov, loma, cohete, encera, trz, flor, cera, TINTA,
-  // Deja el nivel i con los n primeros trazos de su solución y s segundos de juego
+  // Leaves level i with the first n strokes of its solution and s seconds of play
   escena(i, n, s) {
     carga(i);
     const corre = t => { for (let k = 0; k < t * 60 && estado === 'juega'; k++) paso(); };
@@ -28,7 +28,7 @@ writeFileSync(join(tmp, 'index.html'), html.replace(marca, () => `window.arte = 
     });
     corre(s); polvo = []; quieto = -99;
     const v = tito.getPosition(); window.arte.fin = [estado, +v.x.toFixed(1), +v.y.toFixed(1)];
-    acum = -1e9; // congela la física para la captura
+    acum = -1e9; // freezes physics for the screenshot
     return window.arte.fin;
   },
 };
@@ -46,7 +46,7 @@ const abre = async (width, height, deviceScaleFactor) => {
   return p;
 };
 
-// Icono: el mismo dibujo que el de la app, en vectores
+// Icon: the same drawing as the app's, in vectors
 const icono = async () => {
   const p = await (await nav.newContext({viewport: {width: 512, height: 512}})).newPage();
   await p.setContent(`<body style="margin:0"><svg width="512" height="512" viewBox="56 62 312 312" style="display:block">
@@ -92,21 +92,21 @@ const destacada = async () => {
   await p.screenshot({path: `${D}/destacada-1024x500.png`});
 };
 
-// [nivel, trazos dibujados, segundos de juego]. Google admite 8 capturas como mucho por tipo de dispositivo
+// [level, strokes drawn, seconds of play]. Google allows 8 screenshots at most per device type
 const ESCENAS = JSON.parse(process.env.ESCENAS || 'null') || [[2, 1, 1.5], [12, 1, 1.5], [28, 2, 5], [30, 1, 2], [47, 1, 2], [60, 1, 1.5], [80, 1, 1.5], [90, 1, .6]];
 const capturas = async (carpeta, w, h, dpr) => {
   mkdirSync(`${D}/${carpeta}`, {recursive: true});
   const p = await abre(w, h, dpr);
   for (const [n, [i, t, s]] of ESCENAS.entries()) {
     const r = await p.evaluate(([i, t, s]) => arte.escena(i, t, s), [i, t, s]);
-    if (r[0] !== 'juega') throw new Error(`Nivel ${i + 1}: ${r}`);
+    if (r[0] !== 'juega') throw new Error(`Level ${i + 1}: ${r}`);
     await p.waitForTimeout(150);
     await p.screenshot({path: `${D}/${carpeta}/${n + 1}-nivel-${i + 1}.png`});
     console.log(carpeta, i + 1, r.join(' '));
   }
 };
 
-// Capturas del README: portada, mapa de mundos, los tres pasos de una partida y un nivel de cada mundo
+// README screenshots: title screen, world map, the three steps of a game and one level from each world
 const readme = async () => {
   const R = 'docs/readme';
   mkdirSync(R, {recursive: true});
@@ -117,7 +117,7 @@ const readme = async () => {
   await foto('worlds');
   const escena = async (nombre, i, t, s, fin = 'juega') => {
     const r = await p.evaluate(([i, t, s]) => arte.escena(i, t, s), [i, t, s]);
-    if (r[0] !== fin) throw new Error(`Nivel ${i + 1}: ${r}`);
+    if (r[0] !== fin) throw new Error(`Level ${i + 1}: ${r}`);
     await foto(nombre);
     console.log(nombre, i + 1, r.join(' '));
   };

@@ -7,7 +7,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.vansid.crayonworlds' // no se puede cambiar tras la primera subida a Play
+        applicationId 'com.vansid.crayonworlds' // cannot be changed after the first upload to Play
         minSdk 24
         targetSdk 36
         versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())

@@ -4,7 +4,7 @@
 
 Everything written in this repository must be in English: code, identifiers, comments, file names, test output, error messages, docs, in-game texts, commit messages, branch names, issues and pull requests.
 
-- Some existing code, scripts, workflows and docs are still in Spanish. Do not add more. When you touch a Spanish comment or message, translate it.
+- Many existing identifiers, file names, commands and CI names are still in Spanish. Do not add more.
 - Do not rename existing identifiers, files, saved keys (`localStorage`), workflow names or variables in passing: other code, saved progress or GitHub settings depend on them. Rename them only as a task of its own, updating every use.
 - The only exception is the chat with the maintainer, which is in Spanish from Spain.
 
@@ -35,7 +35,7 @@ Children's game for Android (ages 6 to 8, children who are starting to read), di
 - `npm run preparar`: generates the Android assets from `web/index.html`.
 - `npm run probar`: mandatory after touching levels, physics, the name, animations, colours or sound (run `preparar` first).
 - `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: health risks according to WCAG 2.2, BT.1702 and EBU R 128. If it fails, fix the game; do not raise the threshold. If you change a meter, check that it still detects the controls.
-- `node herramientas/play.mjs [publicar]`: sends the listing to Google Play; without `publicar` it is only a dry run. It is launched from the "Ficha de Google Play" workflow. It reads the texts from `docs/PLAY_STORE.md`: do not change the "Campo (máximo N):" plus block format.
+- `node herramientas/play.mjs [publicar]`: sends the listing to Google Play; without `publicar` it is only a dry run. It is launched from the "Google Play listing" workflow. It reads the texts from `docs/PLAY_STORE.md`: do not change the "Field (maximum N):" plus code block format.
 - `node herramientas/ficha.mjs readme`: regenerates the README screenshots (`docs/readme`). The README has no technical part: that goes in `docs/DEVELOPMENT.md`.
 - `cd android && ./gradlew assembleDebug`
 

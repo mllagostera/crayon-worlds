@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Sin permiso de internet: el juego es 100 % offline -->
+    <!-- No internet permission: the game is 100% offline -->
     <application
         android:label="Crayon Worlds"
         android:icon="@mipmap/ic_launcher"

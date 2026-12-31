@@ -1,7 +1,7 @@
-// Riesgos para la salud que se pueden medir: destellos y patrones (epilepsia fotosensible), mareo, volumen, vista y manos.
-// No es un certificado médico: compara el juego con umbrales publicados. No ve el brillo de la pantalla, ni el volumen del móvil, ni al niño.
-// Umbrales: WCAG 2.2 (2.3.1 destellos, 2.3.3 animación, 1.4.3 contraste, 2.5.5 botones), ITU-R BT.1702-3 (patrones) y EBU R 128 (volumen).
-// Los marcados como «criterio propio» no salen de ninguna norma. Un área suelta: node pruebas/salud.mjs epilepsia | mareo | oido | presion | vista
+// Health risks that can be measured: flashes and patterns (photosensitive epilepsy), dizziness, volume, eyesight and hands.
+// It is not a medical certificate: it compares the game with published thresholds. It cannot see the screen brightness, the phone's volume or the child.
+// Thresholds: WCAG 2.2 (2.3.1 flashes, 2.3.3 animation, 1.4.3 contrast, 2.5.5 buttons), ITU-R BT.1702-3 (patterns) and EBU R 128 (volume).
+// Those marked "our own criterion" do not come from any standard. A single area: node pruebas/salud.mjs epilepsia | mareo | oido | presion | vista
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -11,25 +11,25 @@ import {reloj} from './reloj.mjs';
 const URL_JUEGO = pathToFileURL(resolve('android/app/src/main/assets/index.html')).href;
 const MOVIL = {width: 640, height: 360}, TABLET = {width: 1280, height: 800}, FPS = 60;
 
-// ---------- Se ejecuta en el navegador: medidores ----------
+// ---------- Runs in the browser: meters ----------
 function medidores() {
   const lin = Float32Array.from({length: 256}, (_, i) => (i /= 255) <= .04045 ? i / 12.92 : ((i + .055) / 1.055) ** 2.4);
   const luz = (d, k) => .2126 * lin[d[k]] + .7152 * lin[d[k + 1]] + .0722 * lin[d[k + 2]];
 
-  // Cuenta destellos en una rejilla de 160 x 90. Un destello son dos cambios de luz opuestos: se permiten 3, o sea, 6 cambios por segundo.
-  // Un cambio cuenta si el 25 % de una zona de 10 grados se aclara (u oscurece) a la vez, en 50 ms. Se restan las casillas que cambian al revés:
-  // un objeto que cruza la pantalla aclara por delante y oscurece por detrás, y BT.1702 no lo considera destello.
-  // La zona es la de una tablet de 10" a 30 cm (39 x 35 casillas), más estricta que la de un móvil.
+  // Counts flashes on a 160 x 90 grid. A flash is two opposite changes of light: 3 are allowed, that is, 6 changes per second.
+  // A change counts if 25% of a 10-degree area gets lighter (or darker) at once, within 50 ms. Cells that change the other way are subtracted:
+  // an object crossing the screen lightens in front and darkens behind, and BT.1702 does not consider that a flash.
+  // The area is that of a 10" tablet at 30 cm (39 x 35 cells), stricter than that of a phone.
   class Destellos {
     constructor() {
       const n = this.n = 160 * 90;
       this.min = new Float32Array(n).fill(9); this.max = new Float32Array(n).fill(-9); this.dir = new Int8Array(n);
       this.ref = new Float32Array(n * 2); this.refRojo = new Uint8Array(n); this.antes = null;
-      const zonas = 41 * 19; // una cada 3 casillas
+      const zonas = 41 * 19; // one every 3 cells
       this.tipos = [0, 1].map(() => ({sube: new Float64Array(n).fill(-1e9), baja: new Float64Array(n).fill(-1e9), dir: new Int8Array(zonas), cambios: Array.from({length: zonas}, () => []), peor: 0}));
       this.mueve = 0;
     }
-    mete(d, ms) { // d: píxeles RGBA de 160 x 90
+    mete(d, ms) { // d: RGBA pixels, 160 x 90
       const L = new Float32Array(this.n), [luces, rojos] = this.tipos;
       for (let i = 0; i < this.n; i++) {
         const l = L[i] = luz(d, i * 4), r = lin[d[i * 4]], g = lin[d[i * 4 + 1]], b = lin[d[i * 4 + 2]];
@@ -37,7 +37,7 @@ function medidores() {
         if (this.dir[i] <= 0) this.min[i] = Math.min(this.min[i], l);
         if (this.dir[i] >= 0 && this.max[i] - l >= .1 && l < .8) { luces.baja[i] = ms; this.dir[i] = -1; this.min[i] = l; }
         else if (this.dir[i] <= 0 && l - this.min[i] >= .1 && this.min[i] < .8) { luces.sube[i] = ms; this.dir[i] = 1; this.max[i] = l; }
-        // Rojo saturado: distancia de color en CIE 1976 u'v'. El negro no tiene color: cuenta como blanco.
+        // Saturated red: colour distance in CIE 1976 u'v'. Black has no colour: it counts as white.
         const x = .4124 * r + .3576 * g + .1805 * b, y = l, z = .0193 * r + .1192 * g + .9505 * b, s = x + 15 * y + 3 * z;
         const u = s > .01 ? 4 * x / s : .1978, v = s > .01 ? 9 * y / s : .4683, rojo = s > .01 && r / (r + g + b) >= .8;
         if (!this.antes) { this.ref[i * 2] = u; this.ref[i * 2 + 1] = v; this.refRojo[i] = rojo; }
@@ -59,10 +59,10 @@ function medidores() {
         }
       }
     }
-    get nota() { return {general: this.tipos[0].peor, rojo: this.tipos[1].peor, mueve: this.mueve}; } // cambios opuestos en el peor segundo
+    get nota() { return {general: this.tipos[0].peor, rojo: this.tipos[1].peor, mueve: this.mueve}; } // opposite changes in the worst second
   }
 
-  // Parte de la imagen cubierta por rayas regulares: más de 5 pares claro-oscuro que se diferencien en un 10 % de luz
+  // Share of the image covered by regular stripes: more than 5 light-dark pairs that differ by 10% of light
   const patron = (d, w, h) => {
     const L = new Float32Array(w * h), M = new Float32Array(w * h), marca = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) L[i] = luz(d, i * 4);
@@ -75,13 +75,13 @@ function medidores() {
         if (dir >= 0 && b - l >= .1 && l < .8) { cambios.push(j); dir = -1; a = l; }
         else if (dir <= 0 && l - a >= .1 && a < .8) { cambios.push(j); dir = 1; b = l; }
       }
-      for (let i = 0; i + 11 < cambios.length; i++) { // 11 franjas seguidas y de anchura parecida
+      for (let i = 0; i + 11 < cambios.length; i++) { // 11 bands in a row, of similar width
         const f = Array.from({length: 11}, (_, j) => cambios[i + j + 1] - cambios[i + j]), m = f.reduce((p, q) => p + q) / 11;
         if (m >= 2 && Math.sqrt(f.reduce((p, q) => p + (q - m) ** 2, 0) / 11) / m < .35) for (let j = cambios[i]; j <= cambios[i + 11]; j++) marca[ks[j]] = 1;
       }
     };
     for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
-      // Media a lo largo de la raya: borra el grano de la cera, que si no esconde las rayas
+      // Average along the stripe: removes the crayon grain, which would otherwise hide the stripes
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         let s = 0, n = 0;
         for (let t = -10; t <= 10; t++) { const X = x - dy * t, Y = y + dx * t; if (X >= 0 && Y >= 0 && X < w && Y < h) { s += L[Y * w + X]; n++; } }
@@ -99,7 +99,7 @@ function medidores() {
   window.medidor = {Destellos, patron, luz, pixeles, foto};
 }
 
-// Apunta lo que suena de verdad
+// Records what is really played
 function escucha() {
   window.oido = {rampas: [], fuentes: 0, notas: 0, audio: null};
   const cambia = (o, m, f) => { const viejo = o[m]; o[m] = function (...a) { f(...a); return viejo.apply(this, a); }; };
@@ -115,21 +115,21 @@ const nav = await chromium.launch({...(process.env.CHROME ? {executablePath: pro
 const errores = [];
 const abre = async ({viewport = MOVIL, quieto = false, tactil = false, antes = [reloj]} = {}) => {
   const pag = await (await nav.newContext({viewport, offline: true, hasTouch: tactil, reducedMotion: quieto ? 'reduce' : 'no-preference'})).newPage();
-  pag.on('pageerror', e => errores.push('Error de JavaScript: ' + e.message));
+  pag.on('pageerror', e => errores.push('JavaScript error: ' + e.message));
   for (const f of [medidores, ...antes]) await pag.addInitScript(f);
   await pag.goto(URL_JUEGO);
   await pag.waitForFunction(() => window.juego);
-  await pag.waitForTimeout(500); // el cohete de la transición se dibuja a los 0,4 s
+  await pag.waitForTimeout(500); // the transition rocket is drawn at 0.4 s
   return pag;
 };
-const pc = x => (x * 100).toFixed(1) + ' %';
+const pc = x => (x * 100).toFixed(1) + '%';
 const fallos = [], informe = [];
 
-// ---------- 0. Los medidores detectan lo dañino y no se asustan con lo inofensivo ----------
+// ---------- 0. The meters detect what is harmful and ignore what is harmless ----------
 async function controles() {
   const pag = await abre();
   const r = await pag.evaluate(() => {
-    const graba = pinta => { // 2 s; pinta(casilla x, y, segundos) devuelve un color
+    const graba = pinta => { // 2 s; pinta(cell x, y, seconds) returns a colour
       const m = new medidor.Destellos(), d = new Uint8ClampedArray(160 * 90 * 4);
       for (let f = 0; f < 120; f++) { for (let i = 0; i < 160 * 90; i++) d.set(pinta(i % 160, i / 160 | 0, f / 60), i * 4); m.mete(d, f * 1000 / 60); }
       return m.nota;
@@ -141,33 +141,33 @@ async function controles() {
       for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) d.set(((giro ? x + y : x) / ancho ^ (cuadros ? y / ancho : 0)) & 1 ? a : b, (y * 640 + x) * 4);
       return medidor.patron(d, 640, 360);
     };
-    const nivelConRayas = () => { // sobre un nivel de verdad: el grano de la cera no debe esconderlas
+    const nivelConRayas = () => { // on a real level: the crayon grain must not hide them
       document.getElementById('portada').hidden = true; juego.carga(0); tic(33);
       const d = medidor.pixeles(document.getElementById('lienzo'), 640, 360);
       for (let i = 0; i < 640 * 360; i++) if (i % 640 / 12 & 1) d.set([0, 0, 0], i * 4);
       return medidor.patron(d, 640, 360);
     };
     const N = [0, 0, 0, 255], B = [255, 255, 255, 255], R = [255, 0, 0, 255], G = [60, 60, 60, 255], G2 = [75, 75, 75, 255], V = [0, 128, 0, 255];
-    return {cinco: parpadea(5, N, B), quince: parpadea(15, N, B), rojo: parpadea(5, R, V), dos: parpadea(2, N, B), pequeño: parpadea(10, N, B, .02), tenue: parpadea(10, G, G2),
-      zona: parpadea(5, N, B, .1), // solo una franja del 10 % de la pantalla, pero el 41 % de una zona de 10 grados
-      suave: graba((x, y, s) => gris(120 + (60 + x / 3) * Math.sin(s * 5 * 2 * Math.PI))), // sin saltos, y más fuerte en un lado
-      cruza: graba((x, y, s) => { const u = s * 370 - x; return u < 0 || u > 100 ? N : (u / 12 | 0) % 2 ? B : G; }), // un objeto a rayas que pasa una vez, a la velocidad del cohete
+    return {cinco: parpadea(5, N, B), quince: parpadea(15, N, B), rojo: parpadea(5, R, V), dos: parpadea(2, N, B), small: parpadea(10, N, B, .02), tenue: parpadea(10, G, G2),
+      zona: parpadea(5, N, B, .1), // only a band of 10% of the screen, but 41% of a 10-degree area
+      suave: graba((x, y, s) => gris(120 + (60 + x / 3) * Math.sin(s * 5 * 2 * Math.PI))), // without jumps, and stronger on one side
+      cruza: graba((x, y, s) => { const u = s * 370 - x; return u < 0 || u > 100 ? N : (u / 12 | 0) % 2 ? B : G; }), // a striped object that passes once, at the speed of the rocket
       rayas: rayas(12, N, B), oblicuas: rayas(12, N, B, true), tablero: rayas(24, N, B, false, true), cera: nivelConRayas(), anchas: rayas(80, N, B), suaves: rayas(12, G, G2)};
   });
-  for (const k of ['cinco', 'quince', 'zona', 'suave']) assert(r[k].general > 6, `El medidor detecta destellos: ${k} (${r[k].general})`);
-  assert(r.rojo.rojo > 6, 'El medidor detecta destellos rojos');
-  for (const k of ['dos', 'pequeño', 'tenue', 'cruza']) assert(r[k].general <= 6, `Falsa alarma de destellos: ${k} (${r[k].general})`);
-  for (const k of ['rayas', 'oblicuas', 'cera']) assert(r[k] > .8, `El medidor detecta ${k} (${r[k]})`);
-  assert(r.tablero > .25, 'El medidor detecta un tablero');
-  for (const k of ['anchas', 'suaves']) assert(r[k] < .05, `Falsa alarma de rayas: ${k}`);
+  for (const k of ['cinco', 'quince', 'zona', 'suave']) assert(r[k].general > 6, `The meter detects flashes: ${k} (${r[k].general})`);
+  assert(r.rojo.rojo > 6, 'The meter detects red flashes');
+  for (const k of ['dos', 'small', 'tenue', 'cruza']) assert(r[k].general <= 6, `False alarm for flashes: ${k} (${r[k].general})`);
+  for (const k of ['rayas', 'oblicuas', 'cera']) assert(r[k] > .8, `The meter detects ${k} (${r[k]})`);
+  assert(r.tablero > .25, 'The meter detects a chequerboard');
+  for (const k of ['anchas', 'suaves']) assert(r[k] < .05, `False alarm for stripes: ${k}`);
   await pag.close();
 }
 
-// ---------- 1. Epilepsia: todos los niveles, en reposo y ganando ----------
+// ---------- 1. Epilepsy: every level, idle and winning ----------
 const peor = {general: 0, rojo: 0, mueve: 0, patron: 0};
 const suma = (que, r) => {
-  for (const [k, n] of [['general', 'destellos'], ['rojo', 'destellos rojos']]) if (r[k] > 6) fallos.push(`${que}: ${n}, ${r[k]} cambios en 1 s (máximo 6)`);
-  if (r.patron > .25) fallos.push(`${que}: rayas en el ${pc(r.patron)} de la pantalla (máximo 25 %)`); // 25 %: el límite de las que se mueven, el más estricto
+  for (const [k, n] of [['general', 'flashes'], ['rojo', 'red flashes']]) if (r[k] > 6) fallos.push(`${que}: ${n}, ${r[k]} changes in 1 s (maximum 6)`);
+  if (r.patron > .25) fallos.push(`${que}: stripes on ${pc(r.patron)} of the screen (maximum 25%)`); // 25%: the limit for moving stripes, the strictest one
   for (const k in peor) peor[k] = Math.max(peor[k], r[k] ?? 0);
 };
 let cola;
@@ -180,19 +180,19 @@ async function niveles() {
       const cv = document.getElementById('lienzo'), m = new medidor.Destellos(), graba = s => { for (let k = 0; k < s * 30; k++) { const t = tic(1000 / 30); m.mete(medidor.pixeles(cv, 160, 90), t); } };
       juego.carga(i); tic(1000 / 30);
       const patron = medidor.patron(medidor.pixeles(cv, 640, 360), 640, 360);
-      graba(5); // sin tocar nada: el dino rueda, cae y vuelve; los animales se mueven
+      graba(5); // touching nothing: the dino rolls, falls and comes back; the animals move
       const {mueve} = m;
-      juego.probar(i); graba(3); // cuenta atrás y despegue
+      juego.probar(i); graba(3); // countdown and lift-off
       document.getElementById('fiesta').hidden = true;
       return {...m.nota, mueve, patron};
     }, i);
-    suma(`Nivel ${i + 1}`, r);
-    if (r.mueve > .25) fallos.push(`Nivel ${i + 1}: se mueve el ${pc(r.mueve)} de la pantalla sin tocar nada (criterio propio: 25 %)`);
+    suma(`Level ${i + 1}`, r);
+    if (r.mueve > .25) fallos.push(`Level ${i + 1}: ${pc(r.mueve)} of the screen moves with nothing touched (our own criterion: 25%)`);
   }
   await pag.close();
 }
 
-// ---------- 1b. Epilepsia: transición, premios y un niño que lo toca todo muy deprisa ----------
+// ---------- 1b. Epilepsy: transition, rewards and a child who taps everything very fast ----------
 async function graba(que, prepara, segundos, acaba, cada) {
   const pag = await abre(), ojo = await abre();
   await ojo.evaluate(() => { window.m = new medidor.Destellos(); });
@@ -202,7 +202,7 @@ async function graba(que, prepara, segundos, acaba, cada) {
     if (cada) await cada(pag, f);
     await pag.evaluate(ms => avanza(ms), 1000 / FPS);
     const b64 = (await pag.screenshot({type: 'jpeg', quality: 90})).toString('base64');
-    await ultima; // la foto anterior se analiza mientras se hace la siguiente
+    await ultima; // the previous picture is analysed while the next one is taken
     ultima = ojo.evaluate(async ([b, t, con]) => {
       const img = await medidor.foto(b);
       m.mete(medidor.pixeles(img, 160, 90), t);
@@ -210,7 +210,7 @@ async function graba(que, prepara, segundos, acaba, cada) {
     }, [b64, f * 1000 / FPS, f % 10 === 0]);
   }
   await ultima;
-  assert(await pag.isVisible(acaba), `${que}: se ha grabado hasta el final`);
+  assert(await pag.isVisible(acaba), `${que}: recorded to the end`);
   const r = await ojo.evaluate(() => ({...m.nota, patron: window.rayado}));
   suma(que, {...r, mueve: 0});
   await Promise.all([pag.close(), ojo.close()]);
@@ -218,28 +218,28 @@ async function graba(que, prepara, segundos, acaba, cada) {
 const gana = l => pag => pag.evaluate(l => { document.getElementById('portada').hidden = true; for (const i of l) juego.probar(i); }, l);
 const rango = (a, n) => Array.from({length: n}, (_, i) => a + i);
 const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647;
-// El remolino usa temporizadores: también tienen que ir con el reloj de mentira
+// The swirl uses timers: they must follow the fake clock too
 async function cruza(pag) {
   await pag.evaluate(() => {
     const lista = []; window.setTimeout = (f, ms) => lista.push([performance.now() + ms, f]);
     window.citas = {mira() { for (const c of lista.splice(0)) c[0] <= performance.now() ? c[1]() : lista.push(c); }};
     document.getElementById('puerta').click();
   });
-  assert(await pag.isVisible('#agujero'), 'Sale el remolino');
+  assert(await pag.isVisible('#agujero'), 'The swirl appears');
 }
 const escenas = () => {
   const r = azar(7);
   return [
-    ['Transición', pag => pag.evaluate(() => document.getElementById('jugar').click()), 1.5, '#mapa'],
-    ['Victoria', gana([0]), 3.5, '#fin'],
-    ['Fiesta de un mundo', gana(rango(0, 10)), 6.5, '#fiesta'],
-    ['Fiesta final', pag => pag.evaluate(() => juego.n).then(n => gana(rango(0, n))(pag)), 6.5, '#fiesta'],
-    ['Paso al otro universo', async pag => {
+    ['Transition', pag => pag.evaluate(() => document.getElementById('jugar').click()), 1.5, '#mapa'],
+    ['Win', gana([0]), 3.5, '#fin'],
+    ['World party', gana(rango(0, 10)), 6.5, '#fiesta'],
+    ['Final party', pag => pag.evaluate(() => juego.n).then(n => gana(rango(0, n))(pag)), 6.5, '#fiesta'],
+    ['Going to the other universe', async pag => {
       await gana(rango(0, await pag.evaluate(() => juego.universo2)))(pag);
       await pag.evaluate(() => { document.getElementById('fiesta').hidden = true; document.getElementById('aMundos').click(); });
       await cruza(pag);
     }, 2.5, '#mundos', pag => pag.evaluate(() => citas.mira())],
-    ['Diez toques por segundo', pag => pag.evaluate(() => { document.getElementById('portada').hidden = true; juego.carga(0); }), 6, 'body', async (pag, f) => { // sin salir de la partida ni entrar en la política
+    ['Ten taps per second', pag => pag.evaluate(() => { document.getElementById('portada').hidden = true; juego.carga(0); }), 6, 'body', async (pag, f) => { // without leaving the game or opening the policy
       if (f % 6 === 0) await pag.evaluate(k => { const b = [...document.querySelectorAll('header button,#ceras button,#fin button,#lista button,#planetas button')].filter(b => b.offsetParent); b[Math.floor(k * b.length)]?.click(); }, r());
     }],
   ];
@@ -248,31 +248,31 @@ const escenas = () => {
 async function epilepsia() {
   const lista = escenas(), obrero = async () => { for (let e; (e = lista.shift());) await graba(...e); };
   await Promise.all([niveles(), niveles(), obrero(), obrero()]);
-  informe.push(`Epilepsia: en el peor segundo, ${peor.general} cambios de luz y ${peor.rojo} de rojo (máximo 6). Rayas en el ${pc(peor.patron)} de la pantalla (máximo 25 %)`,
-    `Quieto, se mueve como mucho el ${pc(peor.mueve)} de la pantalla`);
+  informe.push(`Epilepsy: in the worst second, ${peor.general} changes of light and ${peor.rojo} of red (maximum 6). Stripes on ${pc(peor.patron)} of the screen (maximum 25%)`,
+    `When idle, at most ${pc(peor.mueve)} of the screen moves`);
 }
 
-// ---------- 2. Mareo ----------
+// ---------- 2. Dizziness ----------
 async function mareo() {
   const pag = await abre({quieto: true, antes: [() => localStorage.setItem('dino-nombre', '')]});
   const animadas = () => pag.evaluate(() => document.getAnimations().length);
   await pag.click('#jugar');
-  assert(await pag.isHidden('#viaje'), 'Con movimiento reducido no hay cohete entre niveles');
+  assert(await pag.isHidden('#viaje'), 'With reduced motion there is no rocket between levels');
   assert.equal(await animadas(), 0);
   await pag.evaluate(() => { for (let i = 0; i < 10; i++) juego.probar(i); });
   await pag.waitForSelector('#fiesta:not([hidden])');
-  assert.equal(await animadas(), 0, 'Con movimiento reducido no hay confeti ni vuelo');
+  assert.equal(await animadas(), 0, 'With reduced motion there is no confetti or flight');
   await pag.evaluate(() => { for (let i = 0; i < juego.universo2; i++) juego.probar(i); document.getElementById('fiesta').hidden = true; document.getElementById('aMundos').click(); document.getElementById('puerta').click(); });
-  assert(await pag.isHidden('#agujero'), 'Con movimiento reducido no hay remolino');
+  assert(await pag.isHidden('#agujero'), 'With reduced motion there is no swirl');
   assert.equal(await pag.textContent('#mundos h2'), 'Universe 2');
   await pag.close();
-  // Sin movimiento reducido, lo que ocupa toda la pantalla dura como mucho 1 s (criterio propio)
+  // Without reduced motion, anything that fills the screen lasts 1 s at most (our own criterion)
   const otra = await abre();
   await otra.evaluate(() => document.getElementById('jugar').click());
   let ms = 0;
   while (ms < 3000 && await otra.isVisible('#viaje')) { await otra.evaluate(() => avanza(20)); ms += 20; }
-  assert(ms <= 1000, `La transición dura ${ms} ms`);
-  // El remolino crece desde el centro: cuenta el tiempo en que tapa la pantalla entera, y no puede dar saltos de giro
+  assert(ms <= 1000, `The transition lasts ${ms} ms`);
+  // The swirl grows from the centre: what counts is the time it covers the whole screen, and its rotation must not jump
   await otra.evaluate(() => { for (let i = 0; i < juego.universo2; i++) juego.probar(i); document.getElementById('fiesta').hidden = true; atras(); atras(); document.getElementById('aMundos').click(); });
   await cruza(otra);
   let tapa = 0, salto = 0, antes = null, fuera = 0;
@@ -285,23 +285,23 @@ async function mareo() {
     if (antes !== null && escala > .05 && opaco > .05) salto = Math.max(salto, Math.abs((giro - antes + 540) % 360 - 180));
     antes = giro;
   }
-  assert(fuera < 5000, 'El remolino se quita');
-  assert(tapa > 0 && tapa <= 1000, `El remolino tapa la pantalla ${tapa} ms`);
-  assert(salto <= 12, `El remolino da un salto de ${salto.toFixed(0)} grados en 20 ms (criterio propio: 12)`);
-  informe.push(`Mareo: la transición dura ${ms} ms, el remolino tapa la pantalla ${tapa} ms, y los dos desaparecen con movimiento reducido`);
+  assert(fuera < 5000, 'The swirl goes away');
+  assert(tapa > 0 && tapa <= 1000, `The swirl covers the screen for ${tapa} ms`);
+  assert(salto <= 12, `The swirl jumps ${salto.toFixed(0)} degrees in 20 ms (our own criterion: 12)`);
+  informe.push(`Dizziness: the transition lasts ${ms} ms, the swirl covers the screen for ${tapa} ms, and both disappear with reduced motion`);
   await otra.close();
 }
 
-// ---------- 3. Oído ----------
+// ---------- 3. Hearing ----------
 async function oido() {
   const pag = await abre({antes: [() => localStorage.setItem('dino-nombre', ''), escucha]});
-  assert.equal(await pag.evaluate(() => juego.musica()), null, 'Nada suena antes de tocar');
+  assert.equal(await pag.evaluate(() => juego.musica()), null, 'Nothing plays before a touch');
   await pag.click('#musica'); await pag.click('#musica');
   await pag.waitForFunction(() => oido.audio, null, {timeout: 15000});
   const r = await pag.evaluate(async () => {
     const [vol, dura] = oido.rampas.at(-1), a = oido.audio, c = new OfflineAudioContext(1, Math.ceil(a.duration * 48000), 48000), s = c.createBufferSource();
     s.buffer = a;
-    // Filtro K de ITU-R BS.1770: el oído no nota igual los graves que los agudos
+    // K filter from ITU-R BS.1770: the ear does not notice low and high pitches equally
     const k1 = c.createIIRFilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585]);
     const k2 = c.createIIRFilter([1, -2, 1], [1, -1.99004745483398, .99007225036621]);
     s.connect(k1).connect(k2).connect(c.destination); s.start();
@@ -313,19 +313,19 @@ async function oido() {
     const db = 20 * Math.log10(vol);
     return {vol, dura, lufs: lufs(media(v)) + db, maximo: lufs(Math.max(...bloques)) + db, pico: 20 * Math.log10(pico) + db};
   });
-  assert(r.lufs <= -23, `Volumen medio ${r.lufs.toFixed(1)} LUFS (máximo -23, el de la televisión)`);
-  assert(r.maximo - r.lufs <= 9, `Subidas de volumen: ${(r.maximo - r.lufs).toFixed(1)} dB sobre la media (criterio propio: 9)`);
-  assert(r.pico <= -6, `Pico de ${r.pico.toFixed(1)} dBFS (criterio propio: -6)`);
-  assert(r.dura >= 1, 'La música entra poco a poco (criterio propio: 1 s)');
-  // Una partida entera, con caídas, tigre y victoria, no añade ningún sonido
+  assert(r.lufs <= -23, `Average volume ${r.lufs.toFixed(1)} LUFS (maximum -23, the level used on television)`);
+  assert(r.maximo - r.lufs <= 9, `Volume rises: ${(r.maximo - r.lufs).toFixed(1)} dB over the average (our own criterion: 9)`);
+  assert(r.pico <= -6, `Peak of ${r.pico.toFixed(1)} dBFS (our own criterion: -6)`);
+  assert(r.dura >= 1, 'The music fades in (our own criterion: 1 s)');
+  // A whole game, with falls, tiger and win, adds no sound
   await pag.evaluate(() => { juego.nada(41); juego.probar(0); });
   await pag.waitForSelector('#fin:not([hidden])');
-  assert.deepEqual(await pag.evaluate(() => [oido.fuentes, oido.notas]), [1, 0], 'Solo suena la música: sin efectos repentinos');
-  informe.push(`Oído: ${r.lufs.toFixed(1)} LUFS de media, ${r.maximo.toFixed(1)} como mucho, y entra en ${r.dura.toFixed(0)} s. Sin efectos de sonido`);
+  assert.deepEqual(await pag.evaluate(() => [oido.fuentes, oido.notas]), [1, 0], 'Only the music plays: no sudden effects');
+  informe.push(`Hearing: ${r.lufs.toFixed(1)} LUFS on average, ${r.maximo.toFixed(1)} at most, fading in over ${r.dura.toFixed(0)} s. No sound effects`);
   await pag.close();
 }
 
-// ---------- 4 y 5. Vista y manos: contraste, letra y botones en todas las pantallas ----------
+// ---------- 4 and 5. Eyesight and hands: contrast, text size and buttons on every screen ----------
 async function vistaYManos(viewport) {
   const pag = await abre({viewport, quieto: true, antes: [() => localStorage.setItem('dino-nombre', 'Leo')]});
   const donde = `${viewport.width}x${viewport.height}`;
@@ -344,8 +344,8 @@ async function vistaYManos(viewport) {
       }
       return {textos, botones};
     }, id);
-    assert(cosas.textos.length && cosas.botones.length, `${pantalla}: hay algo que medir`);
-    // El fondo se mide en una foto sin letras: así valen también los fondos dibujados
+    assert(cosas.textos.length && cosas.botones.length, `${pantalla}: there is something to measure`);
+    // The background is measured on a picture without text, so drawn backgrounds work too
     const tapa = await pag.addStyleTag({content: '*{color:transparent!important;-webkit-text-stroke-color:transparent!important}'});
     const b64 = (await pag.screenshot({type: 'png'})).toString('base64');
     await tapa.evaluate(e => e.remove());
@@ -354,38 +354,38 @@ async function vistaYManos(viewport) {
       return textos.map(({x, y, w, h, color}) => {
         const l = medidor.luz(color, 0), v = [];
         for (let j = Math.ceil(y); j < y + h - 1; j++) for (let i = Math.max(0, Math.ceil(x)); i < Math.min(img.width, x + w - 1); i++) { const f = medidor.luz(d, (j * img.width + i) * 4); v.push((Math.max(l, f) + .05) / (Math.min(l, f) + .05)); }
-        return v.sort((a, b) => a - b)[Math.floor(v.length * .1)]; // el 10 % peor: el grano de la cera
+        return v.sort((a, b) => a - b)[Math.floor(v.length * .1)]; // the worst 10%: the crayon grain
       });
     }, [b64, cosas.textos]);
     cosas.textos.forEach((c, i) => {
       const min = c.px >= 24 || c.px >= 18.66 && c.peso >= 700 ? 3 : 4.5;
-      if (contrastes[i] < min) fallos.push(`${pantalla} (${donde}): «${c.t}» tiene contraste ${contrastes[i].toFixed(1)} (mínimo ${min})`);
-      if (c.px < 18) fallos.push(`${pantalla} (${donde}): «${c.t}» mide ${c.px} px (criterio propio: 18)`);
+      if (contrastes[i] < min) fallos.push(`${pantalla} (${donde}): "${c.t}" has contrast ${contrastes[i].toFixed(1)} (minimum ${min})`);
+      if (c.px < 18) fallos.push(`${pantalla} (${donde}): "${c.t}" is ${c.px} px (our own criterion: 18)`);
       vista.contraste = Math.min(vista.contraste, contrastes[i]); vista.letra = Math.min(vista.letra, c.px);
     });
     for (const c of cosas.botones) {
-      if (Math.min(c.w, c.h) < 44) fallos.push(`${pantalla} (${donde}): el botón «${c.t}» mide ${c.w.toFixed(0)}x${c.h.toFixed(0)} (mínimo 44x44)`);
+      if (Math.min(c.w, c.h) < 44) fallos.push(`${pantalla} (${donde}): the button "${c.t}" is ${c.w.toFixed(0)}x${c.h.toFixed(0)} (minimum 44x44)`);
       vista.boton = Math.min(vista.boton, c.w, c.h);
     }
   };
-  await revisa('Portada', 'portada');
-  await pag.click('#quien'); await revisa('Nombre', 'hola'); await pag.click('#listo');
-  await pag.click('#priv'); await revisa('Privacidad', 'privacidad'); await pag.click('#cierraP');
-  await pag.click('#aMundos'); await revisa('Mundos', 'mundos');
+  await revisa('Title', 'portada');
+  await pag.click('#quien'); await revisa('Name', 'hola'); await pag.click('#listo');
+  await pag.click('#priv'); await revisa('Privacy', 'privacidad'); await pag.click('#cierraP');
+  await pag.click('#aMundos'); await revisa('Worlds', 'mundos');
   for (let m = 0; m < 5; m++) {
-    await pag.locator('#planetas button').nth(m).click(); await revisa(`Lista ${m + 1}`, 'lista');
-    await pag.locator('#lista [data-i]').first().click(); await revisa(`Mundo ${m + 1}`, 'lienzo');
+    await pag.locator('#planetas button').nth(m).click(); await revisa(`List ${m + 1}`, 'lista');
+    await pag.locator('#lista [data-i]').first().click(); await revisa(`World ${m + 1}`, 'lienzo');
     await pag.evaluate(() => { atras(); atras(); });
   }
   await pag.evaluate(() => { document.getElementById('mundos').hidden = true; juego.probar(0); });
-  await pag.waitForSelector('#fin:not([hidden])'); await revisa('Victoria', 'fin');
+  await pag.waitForSelector('#fin:not([hidden])'); await revisa('Win', 'fin');
   await pag.evaluate(() => { for (let i = 1; i < 10; i++) juego.probar(i); });
-  await pag.waitForSelector('#fiesta:not([hidden])'); await revisa('Fiesta', 'fiesta');
+  await pag.waitForSelector('#fiesta:not([hidden])'); await revisa('Party', 'fiesta');
   await pag.close();
 }
 const vista = {contraste: 99, letra: 99, boton: 999};
 
-// ---------- 5b. Sin prisa ni castigo: se puede parar, repetir, equivocarse y apoyar la mano ----------
+// ---------- 5b. No rush and no punishment: players can stop, repeat, make mistakes and rest their hand ----------
 async function sinPresion() {
   const pag = await abre({tactil: true}), dedos = await pag.context().newCDPSession(pag);
   const toca = (type, ...p) => dedos.send('Input.dispatchTouchEvent', {type, touchPoints: p.map(([x, y], id) => ({x, y, id}))});
@@ -393,39 +393,39 @@ async function sinPresion() {
   const {width: w, height: h} = MOVIL, trazos = () => pag.evaluate(() => juego.trazos());
   await pag.evaluate(() => { document.getElementById('portada').hidden = true; juego.carga(0); });
 
-  // Mantener pulsado hace una roca en menos de 1 s: no hay que aguantar
+  // Pressing makes a rock in less than 1 s: no need to hold for long
   await toca('touchStart', [w * .5, h * .4]); await pasa(.9); await toca('touchEnd');
-  assert.equal(await trazos(), 1, 'Una pulsación de 0,9 s ya hace una roca');
-  // Apoyar la palma mientras se dibuja no rompe el trazo ni crea otros
+  assert.equal(await trazos(), 1, 'A 0.9 s press already makes a rock');
+  // Resting the palm while drawing does not break the stroke or create others
   await pag.evaluate(() => juego.carga(0));
   await toca('touchStart', [w * .4, h * .35]);
   for (let k = 1; k <= 8; k++) await toca('touchMove', [w * (.4 + k * .02), h * .35], [w * .8, h * .9], [w * .85, h * .85]);
   await toca('touchEnd');
-  assert.equal(await trazos(), 1, 'Con la palma apoyada sale un solo trazo');
-  // Cinco minutos sin tocar: ni se pierde ni se borra lo dibujado
+  assert.equal(await trazos(), 1, 'With the palm resting there is a single stroke');
+  // Five minutes without touching: nothing is lost and the drawing is not erased
   await pasa(300);
-  assert.equal(await trazos(), 1, 'El dibujo sigue ahí tras 5 minutos');
-  assert(await pag.evaluate(() => ['fin', 'fiesta', 'portada', 'mundos', 'lista'].every(i => document.getElementById(i).hidden)), 'Esperar no cambia de pantalla');
-  // Repetir el mismo nivel no quita estrellas
+  assert.equal(await trazos(), 1, 'The drawing is still there after 5 minutes');
+  assert(await pag.evaluate(() => ['fin', 'fiesta', 'portada', 'mundos', 'lista'].every(i => document.getElementById(i).hidden)), 'Waiting does not change the screen');
+  // Repeating the same level does not take stars away
   const estrellas = () => pag.evaluate(() => localStorage.getItem('dino-despegue-2'));
   await pag.evaluate(() => juego.probar(0));
   const antes = await estrellas();
-  assert.equal(JSON.parse(antes)[0], 2, 'Estrella de oro');
-  const peores = await pag.evaluate(() => { // un trazo de más: se gana, pero sin oro
+  assert.equal(JSON.parse(antes)[0], 2, 'Gold star');
+  const peores = await pag.evaluate(() => { // one stroke too many: it is won, but without gold
     const roca = Array.from({length: 25}, (_, i) => [1.7 + .62 * Math.cos(i / 12 * Math.PI), 1.75 + .62 * Math.sin(i / 12 * Math.PI)]);
     return Array.from({length: 20}, () => juego.probar(0, 0, [[[14.6, 3], [15.4, 3]], roca]).gana && juego.trazos());
   });
-  assert(peores.every(n => n > 1), 'Las repeticiones se ganan con trazos de más');
-  assert.equal(await estrellas(), antes, 'Repetir 20 veces, aunque salga peor, conserva la estrella de oro');
-  // Un minuto de toques y garabatos al azar
+  assert(peores.every(n => n > 1), 'The repeats are won with extra strokes');
+  assert.equal(await estrellas(), antes, 'Repeating 20 times, even with a worse result, keeps the gold star');
+  // One minute of random taps and scribbles
   const r = azar(11);
   for (let k = 0; k < 150; k++) {
     await toca('touchStart', [r() * w, r() * h]);
     if (r() < .5) for (let j = 0; j < 4; j++) await toca('touchMove', [r() * w, r() * h]);
     await toca('touchEnd'); await pasa(.4);
   }
-  assert(JSON.parse(await estrellas())[0] === JSON.parse(antes)[0], 'Tocar al azar no borra lo ganado');
-  informe.push('Sin presión: esperar 5 min, repetir 20 veces, apoyar la palma o tocar al azar no quita nada');
+  assert(JSON.parse(await estrellas())[0] === JSON.parse(antes)[0], 'Random taps do not erase what was won');
+  informe.push('No pressure: waiting 5 min, repeating 20 times, resting the palm or tapping at random takes nothing away');
   await pag.close();
 }
 
@@ -433,10 +433,10 @@ try {
   await controles();
   const areas = {
     epilepsia, mareo, oido, presion: sinPresion,
-    vista: async () => { await vistaYManos(MOVIL); await vistaYManos(TABLET); informe.push(`Vista y manos: contraste mínimo ${vista.contraste.toFixed(1)}, letra de ${vista.letra.toFixed(0)} px o más y botones de ${vista.boton.toFixed(0)} px o más`); },
+    vista: async () => { await vistaYManos(MOVIL); await vistaYManos(TABLET); informe.push(`Eyesight and hands: minimum contrast ${vista.contraste.toFixed(1)}, text of ${vista.letra.toFixed(0)} px or more and buttons of ${vista.boton.toFixed(0)} px or more`); },
   };
   const solo = process.argv[2];
-  assert(!solo || areas[solo], `Áreas: ${Object.keys(areas).join(', ')}`);
+  assert(!solo || areas[solo], `Areas: ${Object.keys(areas).join(', ')}`);
   if (solo) await areas[solo]();
   else await Promise.all([epilepsia(), sinPresion(), (async () => { await mareo(); await oido(); await areas.vista(); })()]);
 } finally {
@@ -444,5 +444,5 @@ try {
 }
 fallos.push(...errores);
 console.log(informe.join('\n'));
-console.log(fallos.length ? fallos.join('\n') : 'Salud correcta');
+console.log(fallos.length ? fallos.join('\n') : 'Health OK');
 process.exitCode = fallos.length ? 1 : 0;

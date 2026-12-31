@@ -1,4 +1,4 @@
-// Comprueba que el nombre se pide solo la primera vez, se guarda, se muestra como texto y se puede cambiar o dejar vacío.
+// Checks that the name is asked for only the first time, is saved, is shown as text and can be changed or left empty.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -15,23 +15,23 @@ const abre = async () => {
 };
 try {
   const pag = await abre();
-  assert(await pag.isHidden('#hola'), 'La portada se ve antes que la pregunta');
+  assert(await pag.isHidden('#hola'), 'The title screen appears before the question');
   await pag.click('#jugar');
-  assert(await pag.isVisible('#hola'), 'La primera vez que se juega se pide el nombre');
+  assert(await pag.isVisible('#hola'), 'The name is asked for the first time they play');
   await pag.fill('#nombre', '  <b>Leo</b>');
   await pag.press('#nombre', 'Enter');
-  assert(await pag.isHidden('#hola'), 'Al aceptar se cierra');
+  assert(await pag.isHidden('#hola'), 'It closes when accepted');
   await pag.reload();
   await pag.waitForFunction(() => window.juego);
   await pag.click('#jugar');
-  assert(await pag.isHidden('#hola'), 'No se vuelve a pedir');
+  assert(await pag.isHidden('#hola'), 'It is not asked for again');
   await pag.reload();
   await pag.waitForFunction(() => window.juego);
-  assert.equal(await pag.textContent('#quien'), '<b>Leo</b>', 'El nombre se muestra como texto, no como HTML');
+  assert.equal(await pag.textContent('#quien'), '<b>Leo</b>', 'The name is shown as text, not as HTML');
   await pag.click('#quien');
   await pag.fill('#nombre', 'Ana');
   await pag.click('#listo');
-  assert.equal(await pag.textContent('#quien'), 'Ana', 'Se cambia desde la portada');
+  assert.equal(await pag.textContent('#quien'), 'Ana', 'It can be changed from the title screen');
   assert((await pag.evaluate(() => juego.probar(0))).gana);
   await pag.waitForSelector('#fin:not([hidden])');
   assert.equal(await pag.textContent('#ft'), 'You win, Ana!');
@@ -42,19 +42,19 @@ try {
   await otra.reload();
   await otra.waitForFunction(() => window.juego);
   await otra.click('#jugar');
-  assert(await otra.isHidden('#hola'), 'Dejarlo vacío también cuenta como contestado');
+  assert(await otra.isHidden('#hola'), 'Leaving it empty also counts as answered');
 
-  // El teclado no debe taparlo: en móvil cabe en 100 px (también si la ventana encoge), y en tablet, en el tercio superior
+  // The keyboard must not cover it: on a phone it fits in 100 px (also if the window shrinks), and on a tablet, in the top third
   for (const [width, height, max] of [[640, 360, 100], [859, 395, 100], [859, 140, 100], [1280, 800, 266]]) {
     await otra.setViewportSize({width, height});
     if (await otra.isHidden('#hola')) await otra.evaluate(() => document.getElementById('quien').click());
     for (const id of ['#hola h2', '#nombre', '#listo']) {
       const c = await otra.locator(id).boundingBox();
-      assert(c.y >= 0 && c.y + c.height <= max && c.x >= 0 && c.x + c.width <= width, `${id} a la vista con el teclado en ${width}x${height}`);
+      assert(c.y >= 0 && c.y + c.height <= max && c.x >= 0 && c.x + c.width <= width, `${id} visible with the keyboard at ${width}x${height}`);
     }
-    assert((await otra.locator('#nombre').boundingBox()).width > 150, 'Queda sitio para escribir');
+    assert((await otra.locator('#nombre').boundingBox()).width > 150, 'There is room to type');
   }
-  console.log('Nombre correcto');
+  console.log('Name OK');
 } finally {
   await nav.close();
 }
