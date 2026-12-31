@@ -7,12 +7,14 @@ Todo lo que pide Play Console, para copiar y pegar. Los textos de la ficha van e
 | Campo | Valor |
 |---|---|
 | Nombre | `Crayon Worlds` |
-| Idioma predeterminado | Inglés (Estados Unidos), en-US |
+| Idioma predeterminado | Inglés (Estados Unidos), en-US; se añade inglés (Reino Unido), en-GB |
 | Aplicación o juego | Juego |
 | Gratis o de pago | Gratis (después no se puede pasar a de pago) |
 | Identificador | `com.vansid.crayonworlds` (lo fija el primer AAB y ya no cambia) |
 
 ## Textos
+
+Los mismos en los dos idiomas de la ficha, en-US y en-GB: no hay ninguna palabra que se escriba distinto. Si añades una (color/colour, favorite/favourite), busca otra que valga para ambos. `herramientas/play.mjs` envía los dos.
 
 Nombre (máximo 30):
 
@@ -43,7 +45,7 @@ TEN WORLDS, 100 LEVELS
 Win the first 50 levels to open a second universe, with trickier puzzles:
 • Ice: slippery hills and thin ice
 • Candy: bounce on wobbly jelly
-• Ocean: swim, ride the bubbles and keep away from the puffer fish
+• Ocean: swim, ride the bubbles and keep away from the pufferfish
 • Volcano: friendly stones carry you over the lava
 • Magic: go in one door and come out of another
 
@@ -125,5 +127,10 @@ Categoría: juego. Correo: `vansidgg@gmail.com`.
 Notas de la versión (máximo 500):
 
 ```
+<en-US>
 First version! 100 puzzles in ten crayon worlds.
+</en-US>
+<en-GB>
+First version! 100 puzzles in ten crayon worlds.
+</en-GB>
 ```
