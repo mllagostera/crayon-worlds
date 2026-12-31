@@ -82,7 +82,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const modo = process.argv[2];
     if (modo && modo !== 'publicar') throw new Error(`No conozco «${modo}». Usa «publicar» o nada`);
-    if (!process.env.PLAY_SERVICE_ACCOUNT) throw new Error('Falta PLAY_SERVICE_ACCOUNT: mira «Connect to Google Play» en README.md');
+    if (!process.env.PLAY_SERVICE_ACCOUNT) throw new Error('Falta PLAY_SERVICE_ACCOUNT: mira «Connect to Google Play» en docs/DEVELOPMENT.md');
     let cuenta;
     try { cuenta = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT); } catch { throw new Error('PLAY_SERVICE_ACCOUNT no es un JSON válido'); }
     await sincroniza({cuenta, ficha: textos(), fotos: imagenes(), publica: modo === 'publicar'});

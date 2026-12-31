@@ -17,7 +17,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - Universo 1: 50 niveles, 5 mundos (`MUNDOS`): Dinos, Robots, Space, Ninjas, Jungle; 10 por mundo.
 - Universo 2, más difícil y cerrado hasta superar los 50: Ice (51-60), Candy (61-70), Ocean (71-80), Volcano (81-90) y Magic (91-100). Los 100 niveles previstos están hechos.
 - La compilación de Gradle (APK y AAB firmado) está comprobada.
-- Pendiente: crear la clave de subida y dar de alta la app en Play. Pasos en README.md.
+- Pendiente: crear la clave de subida y dar de alta la app en Play. Pasos en docs/DEVELOPMENT.md.
 
 ## Comandos
 
@@ -26,7 +26,7 @@ Juego infantil para Android (6-8 años, niños que empiezan a leer), distribuido
 - `npm run probar`: obligatorio tras tocar niveles, física, el nombre, animaciones, colores o sonido (ejecuta antes `preparar`).
 - `node pruebas/salud.mjs [epilepsia|mareo|oido|presion|vista]`: riesgos para la salud según WCAG 2.2, BT.1702 y EBU R 128. Si salta, corrige el juego; no subas el umbral. Si cambias un medidor, comprueba que sigue detectando los controles.
 - `node herramientas/play.mjs [publicar]`: lleva la ficha a Google Play; sin `publicar`, solo ensaya. Se lanza desde el flujo «Ficha de Google Play». Lee los textos de `docs/PLAY_STORE.md`: no cambies el formato «Campo (máximo N):» y bloque.
-- `node herramientas/ficha.mjs readme`: rehace las capturas del README (`docs/readme`). El README va entero en inglés.
+- `node herramientas/ficha.mjs readme`: rehace las capturas del README (`docs/readme`). El README va entero en inglés y sin parte técnica: esa va en `docs/DEVELOPMENT.md`.
 - `cd android && ./gradlew assembleDebug`
 
 ## Cómo funciona `web/index.html`
