@@ -62,7 +62,7 @@ Trickier puzzles, unlocked by winning the first 50.
 
 - **100% offline.** The game needs no internet connection, and does not even ask Android for permission to use one.
 - **100% ad-free.** No ads and no purchases.
-- **We collect no data.** No accounts, no analytics, no tracking. The player's name (optional), the stars and the music setting stay on the device, and we never receive them.
+- **We collect no data.** No accounts, no analytics, no tracking. The player's name (optional), the stars and the music setting are saved on the device, and we never receive them.
 
 Read the full [privacy policy](docs/PRIVACY.md).
 
